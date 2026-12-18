@@ -2,6 +2,8 @@
 
 A first-person survival horror game that runs in the browser. Explore a rotting bayou farmhouse by flashlight, solve key, fuse and combination-lock puzzles, and evade Abel Grell, a stalker who can't be killed, to rescue your brother Eli.
 
+![Abel, a crawler rising, the risen silt-man, and the proximity radar](screenshots/monsters.png)
+
 The game is built with [three.js](https://threejs.org/) and has the following graphics features:
 - physically based materials
 - real-time shadows from your flashlight and the moon
