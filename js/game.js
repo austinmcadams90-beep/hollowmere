@@ -96,7 +96,7 @@ const grade = new ShaderPass({
       vec3 col = vec3(texture2D(tDiffuse, vUv + c*ca).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - c*ca).b);
       float l = dot(col, vec3(.299,.587,.114));
       col = mix(vec3(l), col, .8) * vec3(1.0, 1.0, .9) + vec3(.006,.008,.006);
-      col *= mix(1., smoothstep(.62, .05, r), .85);
+      col *= mix(1., (1. - smoothstep(.05, .62, r)), .85);
       float edge = smoothstep(.06, .42, r) * clamp(uHurt * .9 + uLow, 0., 1.);
       col = mix(col, vec3(.28,.0,.0) + col * .25, edge * .9);
       col += (h(vUv * vec2(1777., 1000.) + fract(uTime * 7.3)) - .5) * .055;
@@ -109,7 +109,7 @@ addEventListener('resize', resize); resize();
 
 // ===================================================================== ASSETS
 const TEXN = ['decrepit_wallpaper', 'weathered_planks', 'weathered_plank_siding', 'old_wood_floor', 'dark_wooden_planks', 'mossy_stone_wall', 'mossy_cobblestone', 'rusty_corrugated_iron', 'garage_floor', 'brown_mud_leaves_01', 'rough_pine_door', 'rusted_shutter', 'bark_willow', 'weathered_brown_planks'];
-const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'service_pistol', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'rollershutter_door', 'stalker'];
+const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'service_pistol', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'rollershutter_door', 'abel', 'eli', 'silt'];
 const TEX = {}, MOD = {};
 const texLoader = new THREE.TextureLoader(), gltfLoader = new GLTFLoader(); gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -438,7 +438,7 @@ function buildProps(){
     cageDoor = new THREE.Group(); cageDoor.position.set(-S / 2, 0, S / 2); for (let i = 0; i <= 8; i++){ const b = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, 2.1, 6), barM); b.position.set(i / 8 * S, 1.05, 0); b.castShadow = true; cageDoor.add(b); } cg.add(cageDoor);
     cg.position.set((em.x + .5) * TS, 0, (em.y + .5) * TS); cg.rotation.y = -Math.PI / 2; scene.add(cg); cage = cg;
     obstacles.push({ x0: em.x + .5 - .45, y0: em.y + .5 - .45, x1: em.x + .5 + .45, y1: em.y + .5 + .45, cage: 1 });
-    eli = makeEli(); eli.root.position.set((em.x + .5) * TS, 0, (em.y + .5) * TS); eli.root.rotation.y = Math.PI / 2; scene.add(eli.root);
+    eli = makeEli(); eli.root.position.set((em.x + .5) * TS, 0, (em.y + .5) * TS); eli.root.rotation.y = -Math.PI / 2; scene.add(eli.root);
     ents.push({ id: 9002, type: 'eli', x: em.x + .5, y: em.y + .5 }); }
   // rowboat at the exit
   { const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 10, 0, TAU, Math.PI / 2, Math.PI / 2), pbr('weathered_brown_planks', { side: THREE.DoubleSide, color: 0x8a7a68 })); hull.scale.set(.75, .45, 1.9); hull.position.set((exitTile[0] + .5) * TS + 1.25, .05, (exitTile[1] + .5) * TS); hull.castShadow = true; scene.add(hull);
@@ -467,44 +467,61 @@ function buildProps(){
 }
 
 // ===================================================================== CHARACTERS
-let stalkerProto = null;
-function prepStalkerMaterial(root, palette){
-  root.traverse(o => { if (!o.isSkinnedMesh) return; o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-    const geo = o.geometry; geo.computeBoundingBox(); const bb = geo.boundingBox;
-    const m = new THREE.MeshLambertMaterial({ map: o.material.map });
-    m.onBeforeCompile = sh => {
-      sh.uniforms.uMin = { value: bb.min.z }; sh.uniforms.uMax = { value: bb.max.z };
-      sh.uniforms.cBoot = { value: new THREE.Color(palette[0]) }; sh.uniforms.cLeg = { value: new THREE.Color(palette[1]) }; sh.uniforms.cCoat = { value: new THREE.Color(palette[2]) }; sh.uniforms.cSkin = { value: new THREE.Color(palette[3]) };
-      sh.vertexShader = 'uniform float uMin,uMax; varying float vH; varying vec3 vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vH = (position.z - uMin) / (uMax - uMin); vP = position;');
-      sh.fragmentShader = 'uniform vec3 cBoot,cLeg,cCoat,cSkin; varying float vH; varying vec3 vP;\n float hh(vec3 p){ return fract(sin(dot(p, vec3(12.9,78.2,37.7))) * 43758.5); }\n float nz(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z); }\n' +
-        sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-          float lum = dot(diffuseColor.rgb, vec3(.3,.59,.11));
-          vec3 base = vH < .07 ? cBoot : vH < .47 ? cLeg : vH < .83 ? cCoat : cSkin;
-          float n = nz(vP * 9.) * .6 + nz(vP * 23.) * .4;
-          base *= .55 + .6 * lum; base *= .75 + .5 * n;
-          float mold = smoothstep(.55, .75, nz(vP * 5. + 3.)); base = mix(base, vec3(.02,.03,.02), mold * .6);
-          float mud = smoothstep(.35, .0, vH) * smoothstep(.3,.7,n); base = mix(base, vec3(.09,.07,.04), mud);
-          if (vH > .83) { float wv = .75 + .25 * step(.5, fract(vP.x * 140.)) * step(.5, fract(vP.y * 140. + vP.z * 140.)); base = cSkin * wv * (.7 + .6 * n); }
-          diffuseColor.rgb = base;`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = .95;');
+// Humans are Microsoft Rocketbox avatars (MIT). All three share the Bip01 skeleton, so the clips stored in abel.glb drive every one of them.
+const CLIP = {};
+const CLIP_SPEED = { walk: .713, shamble: .816, walkslow: .821, walknorm: 1.012, run: 3.452, runfast: 5.839 }; // metres per second of the stripped root motion
+const _q = new THREE.Quaternion(), _ax = new THREE.Vector3();
+const NOISE_GLSL = `float hh3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float vn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hh3(i), hh3(i + vec3(1,0,0)), f.x), mix(hh3(i + vec3(0,1,0)), hh3(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh3(i + vec3(0,0,1)), hh3(i + vec3(1,0,1)), f.x), mix(hh3(i + vec3(0,1,1)), hh3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+`;
+function makeHuman(key, height){
+  const root = new THREE.Group(); const m = SkeletonUtils.clone(MOD[key].scene); root.add(m);
+  const mixer = new THREE.AnimationMixer(m); const acts = {}; for (const n in CLIP) acts[n] = mixer.clipAction(CLIP[n]);
+  acts.idle.play(); mixer.update(0); m.updateMatrixWorld(true);
+  box3.setFromObject(m, true); m.scale.multiplyScalar(height / (box3.max.y - box3.min.y)); m.updateMatrixWorld(true); box3.setFromObject(m, true); m.position.y -= box3.min.y;
+  const bones = {}, meshes = []; m.traverse(o => { if (o.name.startsWith('Bip01')) bones[o.name] = o; if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; meshes.push(o); } });
+  return { root, model: m, mixer, acts, bones, meshes, cur: 'idle', baseY: m.position.y };
+}
+function playClip(h, name, fade = .35, ts = 1){ const a = h.acts[name]; if (!a) return; a.timeScale = ts; if (h.cur === name) return; const prev = h.acts[h.cur]; a.reset(); a.play(); if (prev) a.crossFadeFrom(prev, fade, false); h.cur = name; }
+// add a rotation about a bone's local axis on top of whatever the animation set this frame
+function boneAdd(h, name, axis, ang){ const b = h.bones[name]; if (!b || !ang) return; _ax.set(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0); b.quaternion.multiply(_q.setFromAxisAngle(_ax, ang)); }
+// Abel: mud to the knees, old blood on the overalls, a sallow face
+function grimeAbel(h){ for (const o of h.meshes){ const mats = Array.isArray(o.material) ? o.material : [o.material];
+  o.material = mats.map(src => { const mt = src.clone(); const part = mt.name;
+    mt.onBeforeCompile = sh => {
+      sh.vertexShader = 'varying vec3 vBP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBP = vec3(position.x, position.z, -position.y);');
+      sh.fragmentShader = 'varying vec3 vBP;\n' + NOISE_GLSL + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { float h = vBP.y / 180.; vec3 p = vBP * .05; float n = vn3(p * 2.) * .6 + vn3(p * 6.) * .4;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), ${part === 'head' ? '.45' : '.35'}) * ${part === 'head' ? 'vec3(.92, .9, .8)' : 'vec3(.78, .74, .68)'};
+          float mud = (1. - smoothstep(.08, .42, h + (n - .5) * .25)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.07, .055, .035), mud * .85);
+          float bl = smoothstep(.62, .78, vn3(p * 3.5 + 7.) ) * smoothstep(.3, .5, h) * (1. - smoothstep(.6, .85, h)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12, .015, .01), bl * .9);
+          float mold = smoothstep(.6, .8, vn3(p * 9. + 2.)); diffuseColor.rgb *= 1. - mold * .35; }`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor - (1. - smoothstep(.08, .42, vBP.y / 180.)) * .45, .25, 1.);');
     };
-    m.customProgramCacheKey = () => 'chr' + palette.join('_');
-    o.material = m; });
-}
-function makeCharacter(palette, scaleH){
-  const root = new THREE.Group(); const m = SkeletonUtils.clone(MOD.stalker.scene); prepStalkerMaterial(m, palette);
-  const mixer = new THREE.AnimationMixer(m); const act = mixer.clipAction(MOD.stalker.animations[0]); act.play(); mixer.update(0);
-  root.add(m); m.updateMatrixWorld(true); box3.setFromObject(m, true); const hgt = box3.max.y - box3.min.y; m.scale.setScalar(scaleH / hgt); m.updateMatrixWorld(true); box3.setFromObject(m, true); m.position.y -= box3.min.y;
-  let hand = null, head = null; m.traverse(o => { if (o.name === 'Skeleton_arm_joint_R__3_') hand = o; if (o.name === 'Skeleton_neck_joint_2') head = o; });
-  return { root, model: m, mixer, act, hand, head, baseY: m.position.y };
-}
-function makeEli(){ const c = makeCharacter([0x0c0a08, 0x1c2230, 0x4a463c, 0x6a5a4a], 1.72); c.act.timeScale = 0; c.act.time = .35; c.mixer.update(0); return c; }
+    mt.customProgramCacheKey = () => 'abel_' + part; return mt; });
+  if (o.material.length === 1) o.material = o.material[0]; } }
+// silt: wet black flesh that can be revealed from the feet up (uRise 0..1.1) and melts back down
+function siltMaterial(){ const u = { uRise: { value: 1.1 }, uT: { value: 0 } };
+  const mt = new THREE.MeshPhysicalMaterial({ color: 0x060605, roughness: .4, metalness: 0, clearcoat: .8, clearcoatRoughness: .16, specularIntensity: .6, side: THREE.DoubleSide });
+  mt.onBeforeCompile = sh => { sh.uniforms.uRise = u.uRise; sh.uniforms.uT = u.uT;
+    sh.vertexShader = 'uniform float uT; varying vec3 vBP;\n' + NOISE_GLSL + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vBP = vec3(position.x, position.z, -position.y); transformed += normal * (vn3(position * .11 + vec3(0., uT * .6, 0.)) - .4) * 3.4;`);
+    sh.fragmentShader = 'uniform float uRise, uT; varying vec3 vBP;\n' + NOISE_GLSL + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float hN = vBP.y / 185.; float edge = uRise - vn3(vBP * .07 + vec3(0., -uT * 1.5, 0.)) * .08;
+      if (hN > edge) discard;
+      float drip = (1. - smoothstep(0., .05, edge - hN)); float n = vn3(vBP * .05 + vec3(0., -uT * .4, 0.));
+      diffuseColor.rgb = mix(vec3(.0025, .0025, .002), vec3(.014, .009, .005), n * .5 + drip * .6);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = .3 + vn3(vBP * .12) * .35;');
+  };
+  mt.customProgramCacheKey = () => 'silt'; mt.userData.u = u; return mt; }
+function makeEli(){ const h = makeHuman('eli', 1.76); playClip(h, 'crouch', 0); h.mixer.update(.5); return h; }
 let stalkerC;
 function buildStalker(){
-  stalkerC = makeCharacter([0x080706, 0x241f19, 0x2c2820, 0x3a2f20], 2.05); scene.add(stalkerC.root);
-  if (stalkerC.hand){ const sp = MOD.rusted_spade_01.scene.clone(true); box3.setFromObject(sp); const s = 1.0 / (box3.max.y - box3.min.y); sp.scale.setScalar(s / stalkerC.model.scale.x); sp.rotation.set(Math.PI, 0, 0); sp.position.set(0, 0, 0); sp.traverse(o => { if (o.isMesh) o.castShadow = true; }); stalkerC.hand.add(sp); }
+  stalkerC = makeHuman('abel', 1.96); grimeAbel(stalkerC); scene.add(stalkerC.root);
+  const hand = stalkerC.bones.Bip01_R_Hand; if (hand){ stalkerC.root.updateMatrixWorld(true); const sp = MOD.rusted_spade_01.scene.clone(true); box3.setFromObject(sp); const ws = new THREE.Vector3(); hand.getWorldScale(ws);
+    sp.scale.setScalar(1.05 / (box3.max.y - box3.min.y) / ws.x); sp.rotation.set(0, 0, Math.PI / 2); sp.position.set(.4 / ws.x, 0, 0); sp.traverse(o => { if (o.isMesh) o.castShadow = true; }); hand.add(sp); }
 }
-// crawler: glossy silt creature
+// silt-born: crawls as a glossy blob, then pulls itself up into a human shape when it notices you
 const crawlers = [];
 function makeCrawler(){
   const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
@@ -514,7 +531,10 @@ function makeCrawler(){
   const mouth = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 10), new THREE.MeshStandardMaterial({ color: 0x3a0604, roughness: .3 })); mouth.scale.set(1.1, .55, .4); mouth.position.set(0, .25, .32); body.add(mouth);
   const teethM = new THREE.MeshStandardMaterial({ color: 0xd8d0b8, roughness: .4 }); for (let i = 0; i < 9; i++){ const t = new THREE.Mesh(new THREE.ConeGeometry(.012, .05, 5), teethM); const a = (i / 8 - .5) * 2.2; t.position.set(Math.sin(a) * .11, .27 + (i % 2 ? -.04 : .03), .34 + Math.cos(a) * .02); t.rotation.x = i % 2 ? 0 : Math.PI; body.add(t); }
   const legs = []; for (let i = 0; i < 6; i++){ const side = i < 3 ? -1 : 1, k = i % 3; const hip = new THREE.Group(); hip.position.set(side * .3, .25, (k - 1) * .2); const lg = new THREE.Mesh(new THREE.CylinderGeometry(.012, .035, .55, 6), silt); lg.position.y = -.25; lg.castShadow = true; hip.add(lg); hip.rotation.z = side * -1.1; hip.rotation.x = (k - 1) * .4; body.add(hip); legs.push({ hip, side, k }); }
-  scene.add(g); return { g, body, legs };
+  // the human form it becomes
+  const man = makeHuman('silt', 1.8 + Math.random() * .12); const sm = siltMaterial(); for (const o of man.meshes) o.material = sm; man.silt = sm.userData.u; man.root.visible = false; g.add(man.root);
+  man.acts.shamble.time = Math.random() * 2;
+  scene.add(g); return { g, body, legs, man, blobMat: silt };
 }
 
 // the pistol asset holds two pistols, magazines and a round in one mesh: keep only the lower, wood-grip pistol
@@ -636,7 +656,30 @@ function audioInit(){
   const o1 = C.createOscillator(), o2 = C.createOscillator(); o1.type = o2.type = 'sawtooth'; o1.frequency.value = 55; o2.frequency.value = 55.6;
   const df = C.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 180; const dg = C.createGain(); dg.gain.value = .03; o1.connect(df); o2.connect(df); df.connect(dg); dg.connect(AU.master); o1.start(); o2.start(); AU.drone = { g: dg, f: df };
   AU.musicT = 0; AU.musicI = 0; AU.beatT = 0; AU.creakT = 3; AU.tickT = 0; AU.frogT = 2;
+  // threat score: a detuned low string cluster, a dissonant high tremolo and a pulse that quickens as enemies close in
+  const bus = C.createGain(); bus.gain.value = 0; bus.connect(AU.master); const rv = C.createConvolver(); const rl = C.sampleRate * 3, rb = C.createBuffer(2, rl, C.sampleRate);
+  for (let ch = 0; ch < 2; ch++){ const d = rb.getChannelData(ch); for (let i = 0; i < rl; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3); } rv.buffer = rb; const rg = C.createGain(); rg.gain.value = .55; rv.connect(rg); rg.connect(AU.master);
+  const sf = C.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 300; sf.Q.value = 2; const sg = C.createGain(); sg.gain.value = .0; sf.connect(sg); sg.connect(bus); sg.connect(rv);
+  for (const [f, dt] of [[36.7, 0], [73.4, -3], [73.4, 4], [77.8, 2], [110, -5], [116.5, 6]]){ const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt; const l = C.createOscillator(), lg = C.createGain(); l.frequency.value = .07 + Math.random() * .1; lg.gain.value = 7; l.connect(lg); lg.connect(o.detune); o.connect(sf); o.start(); l.start(); }
+  const tg = C.createGain(); tg.gain.value = 0; const tt = C.createGain(); tt.gain.value = 0; tg.connect(tt); tt.connect(bus); tt.connect(rv);
+  for (const f of [1174.7, 1244.5, 1661]){ const o = C.createOscillator(); o.type = 'triangle'; o.frequency.value = f; const og = C.createGain(); og.gain.value = f > 1500 ? .4 : 1; o.connect(og); og.connect(tg); o.start(); }
+  const trem = C.createOscillator(), trg = C.createGain(); trem.frequency.value = 7; trg.gain.value = .5; trem.connect(trg); trg.connect(tg.gain); trem.start();
+  AU.mus = { bus, sf, sg, tt, trem, rv, thr: 0, pulseT: 0, step: 0, braamT: 0 };
 }
+// one pulse of the chase ostinato: a muffled low pluck plus a ticking upper note
+function musPulse(f, v, acc){ const C = AU.ctx, M = AU.mus, t = C.currentTime; const o = C.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(f * 2, t); o.frequency.exponentialRampToValueAtTime(f, t + .05);
+  const fl = C.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 300 + v * 900; const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16 * v * (acc ? 1.5 : 1), t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+  o.connect(fl); fl.connect(g); g.connect(M.bus); g.connect(M.rv); o.start(t); o.stop(t + .55);
+  if (acc && v > .5) nz(.6, 'lowpass', 140, 1, .35 * v, 0, .005, 50); }
+function musBraam(){ const C = AU.ctx, M = AU.mus, t = C.currentTime; for (const [f, d] of [[36.7, 0], [73.4, 7], [77.8, -6], [55, 3]]){ const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
+  const fl = C.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(120, t); fl.frequency.linearRampToValueAtTime(900, t + .25); fl.frequency.exponentialRampToValueAtTime(140, t + 3.5);
+  const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .12); g.gain.exponentialRampToValueAtTime(.0001, t + 4); o.connect(fl); fl.connect(g); g.connect(AU.master); g.connect(M.rv); o.start(t); o.stop(t + 4.1); }
+  nz(2.5, 'lowpass', 90, 1, .5, 0, .01, 40); }
+// how close the danger is, 0..1: the stalker and any awake silt-born nearby
+function threatLevel(){ let th = 0;
+  if (stalker.state !== 'dormant' && stalker.state !== 'down'){ const d = Math.hypot(stalker.x - player.x, stalker.y - player.y); th = clamp(1.15 - d / 9, 0, 1); if (stalker.state === 'chase' || stalker.state === 'finale') th = Math.max(th, .6 + clamp(1 - d / 6, 0, 1) * .4); else if (stalker.state === 'search' || stalker.state === 'investigate') th = Math.max(th * .9, .3); }
+  for (const c of crawlers){ if (!c.active || c.dead) continue; const d = Math.hypot(c.x - player.x, c.y - player.y); if (d > 8) continue; th = Math.max(th, clamp(1 - d / 8, 0, 1) * (c.risen ? .95 : c.aware ? .8 : .45)); }
+  return th; }
 function nz(dur, type, f, q, gain, pan, att, f2){ const C = AU.ctx; if (!C) return; const t = C.currentTime, s = C.createBufferSource(); s.buffer = AU.nb; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
   const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + (att || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   const p = C.createStereoPanner(); p.pan.value = pan || 0; s.connect(fl); fl.connect(g); g.connect(p); p.connect(AU.master); s.start(t, Math.random()); s.stop(t + dur + .05); }
@@ -666,6 +709,7 @@ const SFX = {
   growl(v, pan){ nz(1.0, 'bandpass', 160, 4, v, pan, .1, 90); tone(70, .9, 'sawtooth', v * .15, 55, pan, .1); },
   power(){ tone(60, 1.5, 'sawtooth', .1, 120); nz(1.5, 'bandpass', 3000, 8, .05); },
   save(){ [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 1.6, 'sine', .08), i * 160)); },
+  arise(pan){ nz(2.2, 'bandpass', 220, 5, .45, pan, .4, 900); nz(1.6, 'lowpass', 300, 1, .35, pan, .8); tone(48, 2.4, 'sawtooth', .05, 72, pan, .6); setTimeout(() => SFX.gurgle(.5, pan), 900); },
   squeak(v, pan){ tone(2400 + Math.random() * 800, .08, 'triangle', v, 3200, pan); },
 };
 const panOf = (x, y) => clamp(Math.sin(Math.atan2(y - player.y, x - player.x) - player.a), -1, 1) * .9;
@@ -673,7 +717,11 @@ function audioUpdate(dt){
   if (!AU.ctx) return; const C = AU.ctx, t = C.currentTime, out = outdoorTile(Math.floor(player.x), Math.floor(player.y));
   AU.bugs.g.gain.setTargetAtTime(out ? .05 * (.6 + .4 * Math.sin(time * 9) * Math.sin(time * 1.7)) : 0, t, .3);
   AU.wind.g.gain.setTargetAtTime(out ? .05 : .015, t, 1);
-  let threat = 0; if (stalker.state !== 'dormant' && stalker.state !== 'down'){ const d = Math.hypot(stalker.x - player.x, stalker.y - player.y); threat = clamp(1 - d / 7, 0, 1); if (stalker.state === 'chase' || stalker.state === 'finale') threat = Math.max(threat, .5); }
+  const M = AU.mus, tgt = state === 'play' ? threatLevel() : 0; M.thr += (tgt - M.thr) * clamp(dt * (tgt > M.thr ? 1.6 : .35), 0, 1); const threat = M.thr;
+  M.bus.gain.setTargetAtTime(clamp(threat * 1.6, 0, 1), t, .4); M.sg.gain.setTargetAtTime(threat * .055, t, .6); M.sf.frequency.setTargetAtTime(160 + threat * threat * 1400, t, .5);
+  M.tt.gain.setTargetAtTime(Math.max(0, threat - .35) * .018, t, .5); M.trem.frequency.setTargetAtTime(5 + threat * 8, t, .5);
+  if (threat > .18){ M.pulseT -= dt; if (M.pulseT <= 0){ const pat = [73.4, 73.4, 77.8, 73.4, 73.4, 73.4, 87.3, 77.8]; musPulse(pat[M.step % 8], threat, M.step % 4 === 0); M.step++; M.pulseT = 60 / (64 + threat * 96) / 2; } } else M.step = 0;
+  M.braamT -= dt; if (tgt > .7 && M.thr < .55 && M.braamT <= 0){ musBraam(); M.braamT = 25; }
   AU.drone.g.gain.setTargetAtTime(.025 + threat * .09, t, .5); AU.drone.f.frequency.setTargetAtTime(160 + threat * 700, t, .5);
   if (threat > .25){ AU.beatT -= dt; if (AU.beatT <= 0){ SFX.heart(.25 + threat * .5); AU.beatT = 1.1 - threat * .65; } }
   AU.creakT -= dt; if (AU.creakT <= 0){ AU.creakT = 5 + Math.random() * 12; if (!out){ Math.random() < .5 ? SFX.creak(.06 + Math.random() * .08) : nz(.4, 'lowpass', 120, 1, .25, Math.random() * 2 - 1); } }
@@ -715,10 +763,18 @@ function updateStalker(dt){
   const S = stalker; stalkerC.root.visible = S.state !== 'dormant'; if (S.state === 'dormant') return;
   const pd = Math.hypot(player.x - S.x, player.y - S.y), pSafe = isSafe(player.x, player.y);
   S.sayT -= dt; S.cool -= dt; S.stag -= dt; let moving = 0;
-  const done = () => { stalkerC.root.position.set(S.x * TS, 0, S.y * TS); stalkerC.root.rotation.y = lerpAng(stalkerC.root.rotation.y, Math.PI / 2 - S.a, dt * 8);
-    const pose = S.state === 'down' ? 1 : 0; S.downT = lerp(S.downT || 0, pose, dt * 4);
-    stalkerC.model.rotation.x = S.downT * .6 + (S.wind > 0 ? -.25 : 0); stalkerC.model.position.y = -S.downT * .75 + (stalkerC.baseY || 0);
-    stalkerC.act.timeScale = moving ? clamp(moving / .55, .4, 2.2) : 0; stalkerC.mixer.update(dt); };
+  const done = () => { const R = stalkerC; R.root.position.set(S.x * TS, 0, S.y * TS); R.root.rotation.y = lerpAng(R.root.rotation.y, Math.PI / 2 - S.a, dt * 8); R.model.position.y = R.baseY;
+    const ms = moving * TS; let clip = 'idle', ts = 1;
+    if (S.state === 'down') clip = 'crouch'; else if (S.state === 'intro') clip = 'angry';
+    else if (ms > 1.7){ clip = 'runfast'; ts = clamp(ms / CLIP_SPEED.runfast * 1.3, .62, 1.3); }
+    else if (ms > .12){ clip = S.state === 'wander' ? 'walk' : 'walknorm'; ts = clamp(ms / CLIP_SPEED[clip], .5, 2.2); }
+    else if (S.state === 'search' || S.state === 'investigate') clip = 'look';
+    if (clip === 'idle' || clip === 'look'){ S.holdT = (S.holdT || 0) - dt; if (S.holdT > 0 && /^(walk|run)/.test(R.cur)){ clip = R.cur; ts = R.acts[clip].timeScale; } } else S.holdT = .3;
+    playClip(R, clip, clip === 'crouch' ? .5 : .3, ts); R.mixer.update(dt);
+    S.strikeT = Math.max(0, (S.strikeT || 0) - dt); let arm = 0;
+    if (S.wind > 0) arm = -2.75 * Math.min(1, (1 - S.wind / .55) * 1.8);
+    else if (S.strikeT > 0){ const u = 1 - S.strikeT / .38; arm = u < .3 ? -2.75 + 2.3 * u / .3 : -.45 * (1 - (u - .3) / .7); }
+    boneAdd(R, 'Bip01_R_UpperArm', 'z', arm); boneAdd(R, 'Bip01_R_Forearm', 'z', arm * .25); };
   if (S.state === 'intro'){ S.t -= dt; S.a = Math.atan2(player.y - S.y, player.x - S.x); if (S.t <= 0){ S.state = 'chase'; S.lost = 0; } done(); return; }
   if (S.state === 'down'){ S.t -= dt; if (S.t <= 0){ S.state = flags.freed ? 'finale' : 'search'; S.hp = 0; S.t = 8; S.tx = player.x; S.ty = player.y; SFX.growl(.6, panOf(S.x, S.y)); say("He's getting back up...", 3); } done(); return; }
   const toP = Math.atan2(player.y - S.y, player.x - S.x), facing = Math.abs(angDiff(toP, S.a));
@@ -741,7 +797,7 @@ function updateStalker(dt){
     default: if (!S.tx || Math.hypot(S.tx - S.x, S.ty - S.y) < .4){ const r = randomRoam(); S.tx = r[0]; S.ty = r[1]; } tx = S.tx; ty = S.ty; spd = .62;
   }
   if (S.stag > 0) spd *= .2;
-  if (S.wind > 0){ S.wind -= dt; S.a = toP; if (S.wind <= 0){ if (pd < .9 && !pSafe){ hurtPlayer(flags.freed ? 34 : 30); SFX.hit(); } S.cool = 1.4; } done(); return; }
+  if (S.wind > 0){ S.wind -= dt; S.a = toP; if (S.wind <= 0){ S.strikeT = .38; if (pd < .9 && !pSafe){ hurtPlayer(flags.freed ? 34 : 30); SFX.hit(); } S.cool = 1.4; } done(); return; }
   if ((S.state === 'chase' || S.state === 'finale') && pd < .62 && S.cool <= 0 && !pSafe){ S.wind = .55; SFX.growl(.5, panOf(S.x, S.y)); done(); return; }
   let mx = tx, my = ty;
   if (!((S.state === 'chase' || S.state === 'finale') && pd < 2 && los(S.x, S.y, tx, ty))){
@@ -812,7 +868,7 @@ function ladder(dir){
 }
 function freeEli(){
   flags.freed = true; SFX.clank(); say('Eli: "Nora...? You actually came."', 3); setTimeout(() => say('Nora: "Can you walk? Get to the boat. Now."', 3), 2600);
-  eli.walking = 1; eli.act.timeScale = 1; eli.path = [[39.5, 15.5], [38.5, 17], [38.5, 19.2], [38.5, 21.0]];
+  eli.walking = 1; playClip(eli, 'run', .5, .7); eli.path = [[39.5, 15.5], [38.5, 17], [38.5, 19.2], [38.5, 21.0]];
   setTimeout(() => { if (state !== 'play' && state !== 'inv') return; say('Abel: "NOBODY. LEAVES. THE TABLE!"', 4); SFX.stinger(); SFX.slam(); stalker.x = 38.5; stalker.y = 10.5; stalker.state = 'finale'; stalker.hp = 0; stalker.path = null; }, 5200);
   setObjective();
 }
@@ -825,10 +881,10 @@ function attack(){
     const dX = Math.cos(player.a), dY = Math.sin(player.a); let wall = 0; while (wall < 20 && !opaque(Math.floor(player.x + dX * wall), Math.floor(player.y + dY * wall))) wall += .05;
     let best = null, bd = wall;
     for (const t of targets){ const sx = t.x - player.x, sy = t.y - player.y, along = sx * dX + sy * dY, perp = Math.abs(-sx * dY + sy * dX); if (along > .1 && along < bd && perp < (t === stalker ? .2 : .26)){ bd = along; best = t; } }
-    if (best === stalker){ hitStalker(1); burst(stalker.x, 1.4, stalker.y, 0x400404); } else if (best){ hitCrawler(best, 1); burst(best.x, .3, best.y, 0x020202); } else burst(player.x + dX * (wall - .02), 1.5 - player.pitch * wall * TS * .5, player.y + dY * (wall - .02), 0x605848);
+    if (best === stalker){ hitStalker(1); burst(stalker.x, 1.4, stalker.y, 0x400404); } else if (best){ hitCrawler(best, 1); burst(best.x, best.risen ? 1.25 : .3, best.y, 0x020202); } else burst(player.x + dX * (wall - .02), 1.5 - player.pitch * wall * TS * .5, player.y + dY * (wall - .02), 0x605848);
   } else {
     player.swing = .35; player.cool = .55; SFX.swish();
-    for (const t of targets){ const d = Math.hypot(t.x - player.x, t.y - player.y); const a = angDiff(Math.atan2(t.y - player.y, t.x - player.x), player.a); if (d < .75 && Math.abs(a) < .7){ if (t === stalker) hitStalker(.34); else hitCrawler(t, 1); SFX.hit(); burst(t.x, t === stalker ? 1.3 : .3, t.y, 0x300404); break; } }
+    for (const t of targets){ const d = Math.hypot(t.x - player.x, t.y - player.y); const a = angDiff(Math.atan2(t.y - player.y, t.x - player.x), player.a); if (d < .75 && Math.abs(a) < .7){ if (t === stalker) hitStalker(.34); else hitCrawler(t, 1); SFX.hit(); burst(t.x, t === stalker ? 1.3 : t.risen ? 1.1 : .3, t.y, t === stalker ? 0x300404 : 0x020202); break; } }
   }
 }
 const bursts = [];
@@ -837,19 +893,44 @@ function hitCrawler(c, d){ c.hp -= d; c.stag = .4; SFX.gurgle(.4, panOf(c.x, c.y
 function reload(){ if (player.weapon !== 'pistol' || !inv.ammo || player.mag >= 10 || player.reload > 0) return; player.reload = 1.4; SFX.reload(); }
 function useTincture(){ if (!inv.tincture || player.hp >= 100) return; inv.tincture--; if (!inv.tincture) delete inv.tincture; player.hp = Math.min(100, player.hp + 55); SFX.pick(); say('Bitter. Burns going down. Your hands stop shaking.', 3); }
 function activateSeep(){ for (const c of crawlers) if (c.seep && !(flags.killed || []).includes(c.id)){ c.active = true; c.g.visible = true; } }
+function resetCrawlerForm(c){ c.risen = false; c.rise = -1; c.body.visible = true; c.body.scale.set(1, 1, 1); c.body.position.set(0, 0, 0); c.body.children.forEach(o => o.visible = true); for (const l of c.legs) l.hip.scale.setScalar(1);
+  c.man.root.visible = false; c.man.silt.uRise.value = 1.1; playClip(c.man, 'idle', 0); c.g.scale.set(1, 1, 1); }
 function updateCrawlers(dt){
-  for (const c of crawlers){ if (!c.active) { c.g.visible = false; continue; }
-    if (c.dead === 1){ c.dt -= dt; c.g.scale.set(1 + (1 - c.dt) * .5, Math.max(.05, c.dt), 1 + (1 - c.dt) * .5); if (c.dt <= 0){ c.dead = 2; c.g.visible = false; } continue; } if (c.dead) continue;
+  for (const c of crawlers){ if (!c.active){ c.g.visible = false; continue; }
+    const M = c.man; M.silt.uT.value += dt;
+    if (c.dead === 1){ c.dt -= dt;
+      if (c.risen || c.rise >= 0){ M.silt.uRise.value = Math.max(-.06, c.dt * 1.15); M.mixer.update(dt * .4); const k = 1 - c.dt; c.body.scale.set(1.5 + k * .9, .1 + k * .05, 1.5 + k * .9); }
+      else c.g.scale.set(1 + (1 - c.dt) * .5, Math.max(.05, c.dt), 1 + (1 - c.dt) * .5);
+      if (c.dt <= 0){ c.dead = 2; c.g.visible = false; } continue; }
+    if (c.dead) continue;
     c.cool -= dt; c.stag -= dt; const d = Math.hypot(player.x - c.x, player.y - c.y); let mv = 0;
-    if (d < 5 && los(c.x, c.y, player.x, player.y)){ if (!c.aware){ c.aware = 1; SFX.gurgle(.5, panOf(c.x, c.y)); }
-      if (d > .42 && c.stag <= 0){ const s = .62 * dt; moveEnt(c, (player.x - c.x) / d * s, (player.y - c.y) / d * s, .2); mv = 1; }
-      else if (d <= .48 && c.cool <= 0){ hurtPlayer(14); c.cool = 1.5; c.lunge = .3; }
+    const sees = d < 5.5 && los(c.x, c.y, player.x, player.y);
+    if (sees && !c.aware){ c.aware = 1; SFX.gurgle(.5, panOf(c.x, c.y)); }
+    // a blob that has noticed you and come close pulls itself up into a person
+    if (c.aware && !c.risen && c.rise < 0 && d < 4.2){ c.rise = 0; SFX.arise(panOf(c.x, c.y)); M.root.visible = true; M.silt.uRise.value = -.06; playClip(M, 'crouch', 0); M.mixer.update(1); }
+    if (c.rise >= 0 && !c.risen){ c.rise += dt / 2.2; const r = Math.min(1, c.rise);
+      M.silt.uRise.value = -.06 + Math.min(1, r * 1.25) * 1.18; if (r > .55 && M.cur === 'crouch') playClip(M, 'idle', .9);
+      const k = Math.min(1, r * 1.4); c.body.scale.set(1 + k * .5, 1 - k * .88, 1 + k * .5); c.body.children.forEach((o, i) => { if (i > 0 && !o.isGroup) o.visible = k < .4; }); for (const l of c.legs) l.hip.scale.setScalar(Math.max(.01, 1 - k * 1.2));
+      if (r >= 1){ c.risen = true; c.hp = Math.max(c.hp, 4); }
+      c.a = Math.atan2(player.y - c.y, player.x - c.x);
+    } else if (sees){
+      const reach = c.risen ? .62 : .48, spd = c.risen ? .6 : .62;
+      if (d > reach - .06 && c.stag <= 0){ const st = spd * dt; const ox = c.x, oy = c.y; moveEnt(c, (player.x - c.x) / d * st, (player.y - c.y) / d * st, .2); mv = Math.hypot(c.x - ox, c.y - oy) / dt; }
+      else if (d <= reach && c.cool <= 0){ hurtPlayer(c.risen ? 16 : 14); c.cool = 1.5; c.lunge = .35; if (c.risen) SFX.gurgle(.6, panOf(c.x, c.y)); }
       c.a = Math.atan2(player.y - c.y, player.x - c.x);
     } else if (Math.random() < dt * .1) SFX.gurgle(clamp(.25 - d / 25, 0, .2), panOf(c.x, c.y));
     c.ph += dt * (mv ? 9 : 2); c.lunge = Math.max(0, (c.lunge || 0) - dt);
-    c.g.position.set(c.x * TS, 0, c.y * TS); c.g.rotation.y = Math.PI / 2 - c.a;
-    c.body.scale.set(1 + Math.sin(c.ph * .5) * .06, 1 - Math.sin(c.ph * .5) * .08, 1 + c.lunge * 1.2); c.body.position.z = c.lunge * .4;
-    for (const l of c.legs) l.hip.rotation.x = (l.k - 1) * .4 + Math.sin(c.ph + l.k * 2 + (l.side > 0 ? Math.PI : 0)) * .5;
+    c.g.position.set(c.x * TS, 0, c.y * TS); c.g.rotation.y = lerpAng(c.g.rotation.y, Math.PI / 2 - c.a, dt * 6);
+    if (c.risen){ // shambling silt-man, dragging its puddle along
+      const ms = mv * TS; if (ms > .1) playClip(M, 'shamble', .4, clamp(ms / CLIP_SPEED.shamble, .5, 1.8)); else playClip(M, 'idle', .5);
+      M.mixer.update(dt); const reachA = -1.25 - c.lunge * 1.6 + Math.sin(c.ph * .35) * .12;
+      boneAdd(M, 'Bip01_R_UpperArm', 'z', reachA); boneAdd(M, 'Bip01_L_UpperArm', 'z', reachA + .15); boneAdd(M, 'Bip01_Head', 'x', Math.sin(c.ph * .2) * .25);
+      M.root.position.z = c.lunge * .5; c.body.scale.set(1.5 + Math.sin(c.ph * .5) * .08, .12, 1.5 + Math.cos(c.ph * .4) * .08);
+    } else if (c.rise >= 0){ M.mixer.update(dt); }
+    else {
+      c.body.scale.set(1 + Math.sin(c.ph * .5) * .06, 1 - Math.sin(c.ph * .5) * .08, 1 + c.lunge * 1.2); c.body.position.z = c.lunge * .4;
+      for (const l of c.legs) l.hip.rotation.x = (l.k - 1) * .4 + Math.sin(c.ph + l.k * 2 + (l.side > 0 ? Math.PI : 0)) * .5;
+    }
   }
 }
 function updateRats(dt){ for (const r of rats){ const d = Math.hypot(player.x - r.x, player.y - r.y); r.t -= dt;
@@ -921,8 +1002,9 @@ function updateLamps(dt){
   for (let i = bursts.length - 1; i >= 0; i--){ const b = bursts[i]; b.userData.t -= dt; b.userData.v.y -= 9 * dt; b.position.addScaledVector(b.userData.v, dt); if (b.userData.t <= 0 || b.position.y < 0){ scene.remove(b); bursts.splice(i, 1); } }
   // Eli walking out
   if (eli.walking){ const tgt = eli.path[0]; if (tgt){ const px = eli.root.position.x / TS, py = eli.root.position.z / TS, dx = tgt[0] - px, dy = tgt[1] - py, d = Math.hypot(dx, dy);
-      if (d < .1) eli.path.shift(); else { const s = Math.min(d, .9 * dt); eli.root.position.x += dx / d * s * TS; eli.root.position.z += dy / d * s * TS; eli.root.rotation.y = Math.atan2(dx, dy); } } else { eli.walking = 0; eli.root.visible = false; }
-    eli.mixer.update(dt); }
+      if (d < .1) eli.path.shift(); else { const s = Math.min(d, 1.15 * dt); eli.root.position.x += dx / d * s * TS; eli.root.position.z += dy / d * s * TS; eli.root.rotation.y = Math.atan2(dx, dy); } } else { eli.walking = 0; eli.root.visible = false; }
+  }
+  if (eli.root.visible) eli.mixer.update(dt);
   if (cageDoor) cageDoor.rotation.y = lerp(cageDoor.rotation.y, flags.freed ? -1.6 : 0, dt * 3);
   for (const k in doors){ const d = doors[k]; if (d.t !== d.target){ d.t = d.target > d.t ? Math.min(d.target, d.t + dt * (d.kind === 'roll' ? .5 : 1.6)) : Math.max(d.target, d.t - dt * 3); animDoor(d); } }
 }
@@ -933,7 +1015,7 @@ let noLock = false;
 function lockPointer(){ if (noLock || document.pointerLockElement === canvas) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { noLock = true; }); } catch (e) { noLock = true; } }
 document.addEventListener('pointerlockerror', () => { noLock = true; });
 function setState(s){ state = s; ['inv', 'note', 'keypad', 'dead', 'endo', 'pause', 'title'].forEach(id => show(id, false));
-  const m = { inv: 'inv', note: 'note', keypad: 'keypad', dead: 'dead', end: 'endo', pause: 'pause', title: 'title' }; if (m[s]) show(m[s], true);
+  const m = { inv: 'inv', note: 'note', keypad: 'keypad', dead: 'dead', end: 'endo', pause: 'pause', title: 'title' }; if (m[s]) show(m[s], true); if (s === 'pause') drawPauseMap();
   $('hud').style.display = s === 'title' ? 'none' : 'block';
   if (s === 'play') lockPointer(); else if (document.pointerLockElement) document.exitPointerLock(); }
 let noteReturn = 'play';
@@ -966,12 +1048,9 @@ function renderInv(){
     const d = document.createElement('div'); d.className = 'desc files'; if (!notesFound.length) d.innerHTML = '<div style="color:#6a6257;cursor:default">No files yet.</div>';
     for (const k of notesFound){ const it = document.createElement('div'); it.textContent = NOTE_TEXT[k]()[0]; it.onclick = () => { openNote(k); noteReturn = 'inv'; }; d.appendChild(it); } body.appendChild(d);
   } else {
-    const c = document.createElement('canvas'); c.id = 'mapc'; const sc = 11; c.width = MW * sc; c.height = MH * sc; const g = c.getContext('2d'); g.fillStyle = '#080706'; g.fillRect(0, 0, c.width, c.height);
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if (!visited[y * MW + x]) continue; const ch = at(x, y);
-      g.fillStyle = WALLC.includes(ch) ? (ch === 'T' ? '#1d2a1c' : '#5a5246') : DOORC.includes(ch) ? '#8a2a20' : ch === '~' ? '#13262c' : safeT[y * MW + x] ? '#3d3418' : isOut(ch) ? '#24261a' : '#2a2620'; g.fillRect(x * sc, y * sc, sc, sc); }
-    g.fillStyle = '#e8dcc4'; g.save(); g.translate(player.x * sc, player.y * sc); g.rotate(player.a); g.beginPath(); g.moveTo(7, 0); g.lineTo(-4, -4); g.lineTo(-4, 4); g.fill(); g.restore();
+    const c = document.createElement('canvas'); c.id = 'mapc'; drawMap(c, 11);
     const w = document.createElement('div'); w.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px'; w.appendChild(c);
-    const lg = document.createElement('div'); lg.style.cssText = 'font-size:12px;color:#8a8273'; lg.innerHTML = '<span style="color:#8a2a20">■</span> door &nbsp; <span style="color:#a08a40">■</span> saferoom (lantern) &nbsp; ▲ you'; w.appendChild(lg); body.appendChild(w);
+    const lg = document.createElement('div'); lg.style.cssText = 'font-size:12px;color:#8a8273'; lg.innerHTML = MAP_LEGEND; w.appendChild(lg); body.appendChild(w);
   }
   const hp = player.hp; $('invHealth').innerHTML = 'CONDITION: <span style="color:' + (hp > 60 ? '#7a9a6a' : hp > 30 ? '#c9a447' : '#c43a2c') + '">' + (hp > 60 ? 'FINE' : hp > 30 ? 'CAUTION' : 'DANGER') + '</span> &nbsp; · &nbsp; ' + (inv.pistol ? 'Pistol ' + player.mag + '/10 · Reserve ' + (inv.ammo || 0) : '');
   $('invObj').innerHTML = '<b>OBJECTIVE</b> &nbsp; '; $('invObj').appendChild(document.createTextNode(objective()));
@@ -992,8 +1071,52 @@ function hud(){
   $('obj').style.opacity = clamp(player.objT, 0, 1); $('obj').lastChild.textContent = objMsg;
   $('ammo').textContent = player.weapon === 'pistol' ? (player.reload > 0 ? 'RELOADING  ' : '') + player.mag + ' / ' + (inv.ammo || 0) : 'KNIFE';
   $('lightoff').textContent = player.light ? '' : 'flashlight off';
+  if (state === 'play') drawRadar();
 }
 let prompt = '';
+
+// ===================================================================== MAPS
+// the explored-house map, shared by the inventory tab and the pause screen
+const MAP_LEGEND = '<span style="color:#8a2a20">■</span> door &nbsp; <span style="color:#a08a40">■</span> saferoom &nbsp; <span style="color:#ffb050">●</span> lantern (save) &nbsp; <span style="color:#7fb0c0">●</span> Eli &nbsp; ▲ you';
+function tileCol(x, y){ const ch = at(x, y); return WALLC.includes(ch) ? (ch === 'T' ? '#1d2a1c' : '#5a5246') : DOORC.includes(ch) ? '#8a2a20' : ch === '~' ? '#13262c' : safeT[y * MW + x] ? '#3d3418' : isOut(ch) ? '#24261a' : '#2a2620'; }
+function drawMap(c, sc){ c.width = MW * sc; c.height = MH * sc; const g = c.getContext('2d'); g.fillStyle = '#080706'; g.fillRect(0, 0, c.width, c.height);
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if (!visited[y * MW + x]) continue; g.fillStyle = tileCol(x, y); g.fillRect(x * sc, y * sc, sc, sc); }
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.beginPath(); for (let y = 0; y <= MH; y++){ g.moveTo(0, y * sc + .5); g.lineTo(c.width, y * sc + .5); } for (let x = 0; x <= MW; x++){ g.moveTo(x * sc + .5, 0); g.lineTo(x * sc + .5, c.height); } g.stroke();
+  const dot = (x, y, col, r) => { if (!visited[Math.floor(y) * MW + Math.floor(x)]) return; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = r * 2; g.beginPath(); g.arc(x * sc, y * sc, r, 0, 7); g.fill(); g.shadowBlur = 0; };
+  for (const e of ents) if (e.type === 'lantern') dot(e.x, e.y, '#ffb050', sc * .32);
+  if (eli && eli.root.visible && eli.root.position){ dot(eli.root.position.x / TS, eli.root.position.z / TS, '#7fb0c0', sc * .28); }
+  g.fillStyle = '#e8dcc4'; g.save(); g.translate(player.x * sc, player.y * sc); g.rotate(player.a); const k = sc / 11; g.beginPath(); g.moveTo(7 * k, 0); g.lineTo(-4 * k, -4 * k); g.lineTo(-4 * k, 4 * k); g.fill(); g.restore(); }
+function drawPauseMap(){ const c = $('pmap'); drawMap(c, 15); $('pleg').innerHTML = MAP_LEGEND; }
+
+// proximity radar: nearby walls and doors, heading-up, with enemies as pulsing red contacts
+const RADAR_R = 8;
+function drawRadar(){ const c = $('radar'), g = c.getContext('2d'), W = c.width, h = W / 2, s = h / RADAR_R;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.save(); g.beginPath(); g.arc(h, h, h - 2, 0, 7); g.clip();
+  const bgG = g.createRadialGradient(h, h, 0, h, h, h); bgG.addColorStop(0, 'rgba(26,22,16,.82)'); bgG.addColorStop(1, 'rgba(8,7,5,.92)'); g.fillStyle = bgG; g.fillRect(0, 0, W, W);
+  g.translate(h, h); g.rotate(-player.a - Math.PI / 2);
+  const x0 = Math.floor(player.x - RADAR_R - 1), x1 = Math.ceil(player.x + RADAR_R + 1), y0 = Math.floor(player.y - RADAR_R - 1), y1 = Math.ceil(player.y + RADAR_R + 1);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){ if (x < 0 || y < 0 || x >= MW || y >= MH) continue; const ch = at(x, y), wall = WALLC.includes(ch), door = DOORC.includes(ch);
+    if (!wall && !door && !visited[y * MW + x]) continue; const dd = Math.hypot(x + .5 - player.x, y + .5 - player.y); if (dd > RADAR_R + 1) continue;
+    g.globalAlpha = clamp(1.25 - dd / RADAR_R, .15, 1) * (wall || door ? 1 : .55); g.fillStyle = door ? '#a8392a' : wall ? (ch === 'T' ? '#2c4028' : '#75684f') : tileCol(x, y);
+    g.fillRect((x - player.x) * s, (y - player.y) * s, s + .6, s + .6); }
+  g.globalAlpha = 1;
+  // contacts
+  const pulse = .5 + .5 * Math.sin(time * 7);
+  const contact = (x, y, r, col, a) => { const dx = x - player.x, dy = y - player.y, d = Math.hypot(dx, dy); let px = dx * s, py = dy * s; const lim = (h - 10) / s;
+    if (d > lim){ px = dx / d * lim * s; py = dy / d * lim * s; r *= .7; } g.globalAlpha = a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14 + pulse * 10; g.beginPath(); g.arc(px, py, r * (1 + pulse * .25), 0, 7); g.fill();
+    g.globalAlpha = a * .5 * (1 - pulse); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(px, py, r * (1.6 + pulse * 1.6), 0, 7); g.stroke(); g.shadowBlur = 0; g.globalAlpha = 1; };
+  for (const cr of crawlers){ if (!cr.active || cr.dead) continue; const d = Math.hypot(cr.x - player.x, cr.y - player.y); if (d > RADAR_R * 1.5) continue; contact(cr.x, cr.y, cr.risen ? 8 : 6, cr.aware ? '#ff3020' : '#b02818', clamp(1.6 - d / RADAR_R, .35, 1)); }
+  if (!['dormant', 'down'].includes(stalker.state)){ const d = Math.hypot(stalker.x - player.x, stalker.y - player.y); if (d < RADAR_R * 2.5) contact(stalker.x, stalker.y, 11, stalker.state === 'chase' || stalker.state === 'finale' ? '#ff1a10' : '#d83020', clamp(1.8 - d / RADAR_R, .4, 1)); }
+  g.restore();
+  // sweep, rings and the player marker (heading is always up)
+  g.save(); g.beginPath(); g.arc(h, h, h - 2, 0, 7); g.clip(); g.translate(h, h);
+  const sw = (time * 2.2) % (Math.PI * 2); const sg = g.createConicGradient ? g.createConicGradient(sw - .9, 0, 0) : null;
+  if (sg){ sg.addColorStop(0, 'rgba(200,170,110,0)'); sg.addColorStop(.14, 'rgba(200,170,110,.16)'); sg.addColorStop(.143, 'rgba(200,170,110,0)'); g.fillStyle = sg; g.fillRect(-h, -h, W, W); }
+  g.strokeStyle = 'rgba(200,184,150,.16)'; g.lineWidth = 1.5; for (const r of [.33, .66]){ g.beginPath(); g.arc(0, 0, (h - 2) * r, 0, 7); g.stroke(); }
+  g.beginPath(); g.moveTo(0, -h); g.lineTo(0, h); g.moveTo(-h, 0); g.lineTo(h, 0); g.strokeStyle = 'rgba(200,184,150,.07)'; g.stroke();
+  g.fillStyle = 'rgba(255,240,210,.09)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, h, -Math.PI / 2 - .42, -Math.PI / 2 + .42); g.fill();
+  g.fillStyle = '#efe3c8'; g.beginPath(); g.moveTo(0, -11); g.lineTo(-7, 8); g.lineTo(0, 4); g.lineTo(7, 8); g.closePath(); g.fill();
+  g.restore(); }
 
 // ===================================================================== SAVE / LOAD / RESET
 const SKEY = 'hollowmere3d_save_v1';
@@ -1005,9 +1128,9 @@ function resetWorld(){
   for (const k in doors){ const d = doors[k]; setDoor(d, false, true); if (d.chain) d.chain.visible = true; if (d.lock) d.lock.visible = true; }
   for (const e of ents){ e.dead = 0; if (e.mesh) e.mesh.visible = true; if (e.glint) e.glint.visible = true; }
   const k = mk1('k'); stalker = { x: k.x + .5, y: k.y + .5, sx: k.x + .5, sy: k.y + .5, a: Math.PI, state: 'dormant', hp: 0, cool: 0, wind: 0, path: null, rep: 0, t: 0, lx: 0, ly: 0, lost: 0, step: 0, stag: 0, door: 0, tx: 0, ty: 0, sayT: 0 };
-  for (const c of crawlers){ c.x = c.hx; c.y = c.hy; c.hp = 3; c.dead = 0; c.cool = 0; c.stag = 0; c.aware = 0; c.active = !c.seep; c.g.visible = c.active; c.g.scale.set(1, 1, 1); }
+  for (const c of crawlers){ c.x = c.hx; c.y = c.hy; c.hp = 3; c.dead = 0; c.cool = 0; c.stag = 0; c.aware = 0; c.lunge = 0; c.active = !c.seep; resetCrawlerForm(c); c.g.visible = c.active; }
   setPower(false); for (const L of lamps) if (L.power) L.flickOn = 0;
-  eli.walking = 0; eli.root.visible = true; const em = mk1('e'); eli.root.position.set((em.x + .5) * TS, 0, (em.y + .5) * TS); eli.root.rotation.y = Math.PI / 2; eli.act.timeScale = 0; eli.act.time = .35; eli.mixer.update(0);
+  eli.walking = 0; eli.root.visible = true; const em = mk1('e'); eli.root.position.set((em.x + .5) * TS, 0, (em.y + .5) * TS); eli.root.rotation.y = -Math.PI / 2; playClip(eli, 'crouch', 0); eli.mixer.update(0);
   cam.fade = 1;
 }
 function saveGame(){
@@ -1098,7 +1221,7 @@ function frame(now){
 // ===================================================================== BOOT
 (async () => {
   try { await loadAll(); } catch (e) { $('load').textContent = 'Failed to load assets: ' + e.message; console.error(e); return; }
-  isolatePistol(MOD.service_pistol.scene);
+  isolatePistol(MOD.service_pistol.scene); for (const c of MOD.abel.animations) CLIP[c.name] = c;
   buildWorld(); buildTrees(); buildProps(); buildStalker(); buildViewmodel();
   for (const m of mk('z')){ const c = makeCrawler(); Object.assign(c, { id: 5000 + m.x * 100 + m.y, hx: m.x + .5, hy: m.y + .5, ph: R() * 6, a: 0, seep: false }); crawlers.push(c); }
   [[15, 10], [25, 15], [19, 9]].forEach(([x, y], i) => { const c = makeCrawler(); Object.assign(c, { id: 6000 + i, hx: x + .5, hy: y + .5, ph: i, a: 0, seep: true }); crawlers.push(c); });

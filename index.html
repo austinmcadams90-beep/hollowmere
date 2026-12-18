@@ -68,6 +68,14 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
 #endo p{color:#a89f8c;max-width:600px;line-height:1.7}
 #pause .opt{margin:14px 0;font-size:14px;color:#a89f8c}
 #pause input{vertical-align:middle;width:200px}
+#pause input[type=checkbox]{width:auto}
+#radar{position:absolute;left:2.2%;bottom:3.5%;width:190px;height:190px;border-radius:50%;opacity:.88;box-shadow:0 0 0 2px rgba(120,104,80,.45),0 0 18px rgba(0,0,0,.8)}
+#radarL{position:absolute;left:2.2%;bottom:calc(3.5% + 196px);width:190px;text-align:center;font-size:10px;letter-spacing:.35em;color:rgba(200,184,150,.5)}
+#pwrap{display:flex;gap:42px;align-items:center;justify-content:center;max-width:96vw}
+#pmapw{display:flex;flex-direction:column;align-items:center;gap:8px}
+#pmap{max-width:62vw;max-height:62vh;border:1px solid #3a332a;background:#080706}
+#pleg{font-size:12px;color:#8a8273}
+#popts{display:flex;flex-direction:column;align-items:center}
 </style>
 </head>
 <body>
@@ -76,6 +84,7 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
   <div id="cross"></div><div id="prompt"></div><div id="subs"></div>
   <div id="obj"><small>OBJECTIVE</small><span></span></div>
   <div id="ammo"></div><div id="lightoff"></div>
+  <div id="radarL">PROXIMITY</div><canvas id="radar" width="380" height="380"></canvas>
 </div>
 
 <div id="title" class="ov on">
@@ -115,11 +124,16 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
 </div>
 
 <div id="pause" class="ov"><div style="letter-spacing:.4em;font-size:28px;margin-bottom:18px">PAUSED</div>
+ <div id="pwrap">
+  <div id="pmapw"><canvas id="pmap"></canvas><div id="pleg"></div></div>
+  <div id="popts">
   <div class="opt">Render quality <input id="qual" type="range" min="0.5" max="1.5" step="0.25" value="1"> <span id="qualv"></span></div>
   <div class="opt">Mouse sensitivity <input id="sens" type="range" min="0.5" max="2" step="0.1" value="1"></div>
   <div class="opt"><label><input id="shad" type="checkbox" checked> Flashlight shadows</label></div>
   <button class="btn" id="bResume">RESUME</button>
   <button class="btn" id="bQuit">QUIT TO TITLE</button>
+  </div>
+ </div>
 </div>
 
 <div id="endo" class="ov"><h2>DAWN</h2>

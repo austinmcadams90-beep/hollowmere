@@ -6,6 +6,13 @@ The game is built with [three.js](https://threejs.org/) and has the following gr
 - physically based materials
 - real-time shadows from your flashlight and the moon
 - bloom, film grain and fog
+- motion-captured characters: Abel drags a spade with a limp, breaks into a sprint when he sees you, and swings overhead
+- silt-born crawlers that notice you, then pull themselves up out of a puddle into a dripping human shape and shamble after you
+
+Other features:
+- an adaptive score that builds as enemies close in: a low string cluster, a dissonant tremolo and a quickening pulse
+- a heading-up proximity radar (bottom left) that shows nearby walls and doors, with enemies as pulsing red contacts
+- a full map of explored rooms on the pause screen and in the inventory
 
 It has no build step. Every library and asset is in the repository.
 
@@ -35,6 +42,6 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 ## Credits
 
 - **Textures and props:** [Poly Haven](https://polyhaven.com/) (CC0). The props include furniture, barrels, crates, lamps, trees, the rat, the pistol, the bolt cutters, the rowboat shed shutter and the car.
-- **Character rig:** "Cesium Man" by [Cesium](https://cesium.com/), from the [Khronos glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMan), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is recoloured in a shader for Abel and Eli.
+- **Characters and animations:** [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars and motion-capture clips (MIT, see `assets/models/LICENSE-rocketbox.md`). They were converted to glTF for this game. Abel is weathered and blood-stained in a shader, and the silt-born use a procedural wet-sludge material.
 - **Engine:** [three.js](https://threejs.org/) (MIT, see `lib/LICENSE-three.txt`).
 - Story, map, puzzles, sound and code are original to this project.
