@@ -27,6 +27,8 @@ The game uses ES modules, so it must be served over HTTP. Opening `index.html` s
 
 A desktop browser with a dedicated or modern integrated GPU is recommended. The pause menu has a render-quality slider and a toggle for flashlight shadows if the frame rate is low.
 
+**Phones and tablets:** touch controls switch on automatically. Hold the device sideways, drag with your left thumb to move (push past the ring to run) and swipe with your right thumb to look. On-screen buttons handle attack, use, flashlight, reload, weapon swap, healing, quick turn, the bag and pause. Starting a game goes full screen where the browser allows it, and the default render resolution is lower to keep the frame rate up. Add `?touch=1` or `?touch=0` to the URL to force touch controls on or off.
+
 **Controls:** WASD move · Mouse look · Shift run · Q quick turn · E interact · F flashlight · Click attack/fire · R reload · 1/2 knife/pistol · H tincture · Tab inventory · Esc pause
 
 `classic.html` is the original lightweight 2.5D raycaster version of the same game. `reference/` holds screenshots taken from the gameplay video that inspired it.

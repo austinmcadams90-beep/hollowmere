@@ -75,7 +75,10 @@ const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35;
-let quality = 1; try { quality = +(localStorage.getItem('hm3_q') || 1); } catch (e) {}
+// phones and tablets get touch controls and a lighter default render resolution (?touch=1 forces them on, ?touch=0 off)
+const TOUCH = /[?&]touch=1/.test(location.search) || (!/[?&]touch=0/.test(location.search) && matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0);
+const tMove = { x: 0, y: 0, run: false }; let touchReset = () => {};
+let quality = TOUCH ? .75 : 1; try { quality = +(localStorage.getItem('hm3_q') || quality); } catch (e) {}
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x05070b);
 scene.fog = new THREE.FogExp2(0x070a0e, 0.05);
@@ -103,7 +106,7 @@ const grade = new ShaderPass({
       col *= 1. - uFade; col += uFlash * vec3(1., .85, .6);
       gl_FragColor = vec4(col, 1.); }`
 }); composer.addPass(grade);
-function resize(){ const dpr = Math.min(devicePixelRatio || 1, 2); renderer.setPixelRatio(dpr * quality * (dpr > 1.25 ? .7 : 1)); renderer.setSize(innerWidth, innerHeight, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
+function resize(){ const dpr = Math.min(devicePixelRatio || 1, TOUCH ? 1.6 : 2); renderer.setPixelRatio(dpr * quality * (dpr > 1.25 ? .7 : 1)); renderer.setSize(innerWidth, innerHeight, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
   camera.aspect = vCam.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); vCam.updateProjectionMatrix(); grade.uniforms.uAspect.value = camera.aspect; }
 addEventListener('resize', resize); resize();
 
@@ -940,10 +943,10 @@ function updateRats(dt){ for (const r of rats){ const d = Math.hypot(player.x - 
   if (dd > .05){ const sp = (r.flee ? 2.2 : .6) * dt, ox = r.x, oy = r.y; moveEnt(r, dx / dd * Math.min(sp, dd), dy / dd * Math.min(sp, dd), .06); if (Math.hypot(r.x - ox, r.y - oy) < 1e-4){ r.tx = r.x; r.ty = r.y; } r.o.rotation.y = Math.atan2(dx, dy); } else r.flee = 0;
   r.o.position.set(r.x * TS, 0, r.y * TS); } }
 function updatePlayer(dt){
-  const run = keys.ShiftLeft || keys.ShiftRight; let f = 0, s = 0;
+  const run = keys.ShiftLeft || keys.ShiftRight || tMove.run; let f = -tMove.y, s = tMove.x;
   if (keys.KeyW || keys.ArrowUp) f++; if (keys.KeyS || keys.ArrowDown) f--; if (keys.KeyD) s++; if (keys.KeyA) s--;
   if (keys.ArrowLeft) turn(-2.2 * dt, 0); if (keys.ArrowRight) turn(2.2 * dt, 0);
-  const len = Math.hypot(f, s) || 1, spd = (run && f > 0 ? 1.95 : 1.05) * (player.hp < 30 ? .8 : 1) * (s && !f ? .85 : 1);
+  const len = Math.max(1, Math.hypot(f, s)), spd = (run && f > 0 ? 1.95 : 1.05) * (player.hp < 30 ? .8 : 1) * (s && !f ? .85 : 1);
   const dX = Math.cos(player.a), dY = Math.sin(player.a);
   player.vx = lerp(player.vx, (dX * f - dY * s) / len * spd, clamp(dt * 10, 0, 1)); player.vy = lerp(player.vy, (dY * f + dX * s) / len * spd, clamp(dt * 10, 0, 1));
   const ox = player.x, oy = player.y; moveEnt(player, player.vx * dt, player.vy * dt, .17);
@@ -1017,6 +1020,7 @@ document.addEventListener('pointerlockerror', () => { noLock = true; });
 function setState(s){ state = s; ['inv', 'note', 'keypad', 'dead', 'endo', 'pause', 'title'].forEach(id => show(id, false));
   const m = { inv: 'inv', note: 'note', keypad: 'keypad', dead: 'dead', end: 'endo', pause: 'pause', title: 'title' }; if (m[s]) show(m[s], true); if (s === 'pause') drawPauseMap();
   $('hud').style.display = s === 'title' ? 'none' : 'block';
+  $('touch').style.display = TOUCH && s === 'play' ? 'block' : 'none'; if (s !== 'play') touchReset();
   if (s === 'play') lockPointer(); else if (document.pointerLockElement) document.exitPointerLock(); }
 let noteReturn = 'play';
 function openNote(k){ const [t, b] = NOTE_TEXT[k](); $('noteText').innerHTML = '<h2></h2>'; $('noteText').firstChild.textContent = t; $('noteText').appendChild(document.createTextNode(b)); setState('note'); }
@@ -1065,7 +1069,8 @@ function renderDials(){ const c = $('dials'); c.innerHTML = ''; dial.forEach((v,
 function tryLock(){ if (dial.join('') === codeDigits.join('')){ SFX.clank(); const d = doors[dkey(38, 12)]; d.lock.visible = false; openDoor(d); say('The shackle drops open.', 3); setObjective(); setState('play'); } else { SFX.click(); tone(120, .2, 'square', .1); say("It doesn't budge.", 2); setState('play'); } }
 $('kTry').onclick = tryLock;
 function hud(){
-  $('prompt').style.display = prompt ? 'block' : 'none'; if (prompt) $('prompt').textContent = '[E]  ' + prompt;
+  $('prompt').style.display = prompt ? 'block' : 'none'; if (prompt) $('prompt').textContent = (TOUCH ? 'USE  ·  ' : '[E]  ') + prompt;
+  if (TOUCH){ $('tUse').classList.toggle('hot', !!prompt); $('tWpn').classList.toggle('off', !inv.pistol); $('tRel').classList.toggle('off', player.weapon !== 'pistol'); $('tHeal').classList.toggle('off', !inv.tincture); $('tLight').classList.toggle('down', !player.light); }
   const subs = $('subs'); while (subs.children.length < msgs.length) subs.appendChild(document.createElement('div')); while (subs.children.length > msgs.length) subs.lastChild.remove();
   msgs.forEach((m, i) => { const el = subs.children[i]; if (el.textContent !== m.text) el.textContent = m.text; el.style.opacity = clamp(m.t, 0, 1); });
   $('obj').style.opacity = clamp(player.objT, 0, 1); $('obj').lastChild.textContent = objMsg;
@@ -1171,7 +1176,7 @@ addEventListener('keydown', e => {
     else if (e.code === 'Tab' || e.code === 'KeyI'){ invTab = 'items'; renderInv(); setState('inv'); }
     else if (e.code === 'Escape') setState('pause');
   } else if (state === 'inv'){ if (e.code === 'Tab' || e.code === 'KeyI' || e.code === 'Escape') setState('play'); }
-  else if (state === 'note'){ if (['KeyE', 'Escape', 'Space', 'Enter'].includes(e.code)){ if (noteReturn === 'inv'){ noteReturn = 'play'; renderInv(); setState('inv'); } else setState('play'); } }
+  else if (state === 'note'){ if (['KeyE', 'Escape', 'Space', 'Enter'].includes(e.code)) closeNote(); }
   else if (state === 'keypad'){
     if (e.code === 'ArrowLeft') dialI = (dialI + 2) % 3; if (e.code === 'ArrowRight') dialI = (dialI + 1) % 3;
     if (e.code === 'ArrowUp'){ dial[dialI] = (dial[dialI] + 1) % 10; SFX.click(); } if (e.code === 'ArrowDown'){ dial[dialI] = (dial[dialI] + 9) % 10; SFX.click(); }
@@ -1179,6 +1184,8 @@ addEventListener('keydown', e => {
     if (e.code === 'Enter') tryLock(); if (e.code === 'Escape') setState('play'); if (state === 'keypad') renderDials();
   } else if (state === 'pause'){ if (e.code === 'Escape') setState('play'); }
 });
+function closeNote(){ if (noteReturn === 'inv'){ noteReturn = 'play'; renderInv(); setState('inv'); } else setState('play'); }
+$('noteClose').onclick = closeNote; $('invClose').onclick = () => setState('play'); $('kBack').onclick = () => setState('play');
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 canvas.addEventListener('mousedown', e => { if (state !== 'play') return; if (document.pointerLockElement !== canvas && !noLock){ lockPointer(); return; } if (e.button === 0) attack(); });
@@ -1196,6 +1203,33 @@ $('qual').value = quality; $('qualv').textContent = Math.round(quality * 100) + 
 $('qual').oninput = () => { quality = +$('qual').value; $('qualv').textContent = Math.round(quality * 100) + '%'; try { localStorage.setItem('hm3_q', quality); } catch (e) {} resize(); };
 $('sens').oninput = () => { sens = +$('sens').value; try { localStorage.setItem('hm3_s', sens); } catch (e) {} };
 $('shad').onchange = () => { flash.castShadow = $('shad').checked; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); };
+
+// ===================================================================== TOUCH CONTROLS
+// left thumb: a floating stick (push past the ring to run); right thumb: swipe to look; buttons for everything else
+function goFullscreen(){ if (!TOUCH) return; const d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen; if (!rq || document.fullscreenElement) return;
+  try { const p = rq.call(d, { navigationUI: 'hide' }); const lock = () => { try { const l = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (l && l.catch) l.catch(() => {}); } catch (e) {} }; if (p && p.then) p.then(lock, () => {}); else lock(); } catch (e) {} }
+if (TOUCH){ document.body.classList.add('touch'); noLock = true; $('ctlTouch').style.display = 'block'; document.querySelector('#title .ctl').style.display = 'none'; $('sensL').textContent = 'Look sensitivity';
+  const zone = $('tzone'), stick = $('tStick'), knob = $('tKnob'), R = 62; let sId = null, sx = 0, sy = 0, lId = null, lx = 0, ly = 0;
+  touchReset = () => { sId = lId = null; tMove.x = tMove.y = 0; tMove.run = false; stick.classList.remove('on', 'run'); knob.style.transform = ''; stick.style.left = stick.style.top = ''; };
+  zone.addEventListener('touchstart', e => { e.preventDefault(); if (state !== 'play') return;
+    for (const t of e.changedTouches){ if (t.clientX < innerWidth * .45 && sId === null){ sId = t.identifier; sx = t.clientX; sy = t.clientY; stick.style.left = sx + 'px'; stick.style.top = sy + 'px'; stick.classList.add('on'); knob.style.transform = ''; }
+      else if (lId === null){ lId = t.identifier; lx = t.clientX; ly = t.clientY; } } }, { passive: false });
+  zone.addEventListener('touchmove', e => { e.preventDefault(); if (state !== 'play') return;
+    for (const t of e.changedTouches){
+      if (t.identifier === sId){ let dx = t.clientX - sx, dy = t.clientY - sy; const d = Math.hypot(dx, dy); tMove.run = d > R * 1.3;
+        if (d > R){ dx *= R / d; dy *= R / d; } knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; const m = Math.min(1, d / R), dz = m < .12 ? 0 : (m - .12) / .88;
+        tMove.x = d ? dx / Math.min(d, R) * dz : 0; tMove.y = d ? dy / Math.min(d, R) * dz : 0; stick.classList.toggle('run', tMove.run && -tMove.y > .3); }
+      else if (t.identifier === lId){ const k = .0052 * sens; turn((t.clientX - lx) * k, (t.clientY - ly) * k * .8); lx = t.clientX; ly = t.clientY; } } }, { passive: false });
+  const end = e => { for (const t of e.changedTouches){ if (t.identifier === sId){ sId = null; tMove.x = tMove.y = 0; tMove.run = false; stick.classList.remove('on', 'run'); knob.style.transform = ''; stick.style.left = stick.style.top = ''; } else if (t.identifier === lId) lId = null; } };
+  zone.addEventListener('touchend', end); zone.addEventListener('touchcancel', end);
+  const btn = (id, fn) => { const b = $(id); b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('down'); if (state === 'play') fn(); }, { passive: false });
+    const up = e => { e.preventDefault(); b.classList.remove('down'); }; b.addEventListener('touchend', up); b.addEventListener('touchcancel', up); };
+  btn('tAtk', () => attack()); btn('tUse', () => interact()); btn('tRel', () => reload()); btn('tLight', () => { player.light = !player.light; SFX.click(); });
+  btn('tWpn', () => { player.weapon = player.weapon === 'pistol' || !inv.pistol ? 'knife' : 'pistol'; }); btn('tHeal', () => useTincture()); btn('tTurn', () => { player.qturn = Math.PI; });
+  btn('tBag', () => { invTab = 'items'; renderInv(); setState('inv'); }); btn('tPause', () => setState('pause'));
+  for (const id of ['bNew', 'bCont', 'bLoad', 'bRestart', 'bResume']) $(id).addEventListener('click', goFullscreen);
+  addEventListener('orientationchange', () => setTimeout(resize, 300));
+}
 
 // ===================================================================== MAIN LOOP
 let last = performance.now(), fpsA = 60, ready = false;

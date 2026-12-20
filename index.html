@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <title>Hollowmere</title>
 <meta name="claude:search" content="A first-person 3D survival horror game in the browser. Explore a rotting bayou farmhouse at night by flashlight, solve key, fuse and combination-lock puzzles, and evade an unkillable stalker and silt creatures to rescue your brother. Real-time shadows, fog and photo-scanned textures in a Southern Gothic horror style.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#d6cfbf;user-select:none}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:#d6cfbf;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body.touch{touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:5}
 .ov.on{display:flex}
@@ -76,6 +78,63 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
 #pmap{max-width:62vw;max-height:62vh;border:1px solid #3a332a;background:#080706}
 #pleg{font-size:12px;color:#8a8273}
 #popts{display:flex;flex-direction:column;align-items:center}
+
+/* ---- touch controls (phones and tablets) ---- */
+#touch{position:fixed;inset:0;z-index:3;display:none;pointer-events:none}
+#tzone{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#tStick{position:absolute;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:2px solid rgba(220,205,175,.22);background:radial-gradient(circle,rgba(0,0,0,.05),rgba(0,0,0,.28));left:calc(14% + env(safe-area-inset-left));top:72%;opacity:.45;transition:opacity .2s;pointer-events:none}
+#tStick.on{opacity:1}
+#tStick::after{content:'';position:absolute;inset:-26px;border-radius:50%;border:1px dashed rgba(220,140,110,.18)}
+#tKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(240,228,205,.55),rgba(150,135,110,.35));box-shadow:0 0 10px rgba(0,0,0,.6)}
+#tStick.run #tKnob{background:radial-gradient(circle at 40% 35%,rgba(255,180,150,.7),rgba(170,60,40,.45))}
+.tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;border:2px solid rgba(220,205,175,.3);background:rgba(10,8,6,.42);color:rgba(236,226,204,.85);font:12px Georgia,serif;letter-spacing:.08em;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;box-sizing:border-box}
+.tb.down{background:rgba(138,42,32,.55);border-color:rgba(230,120,100,.7)}
+.tb.off{display:none}
+#tAtk{width:92px;height:92px;right:calc(5% + env(safe-area-inset-right));bottom:12%;font-size:14px;border-color:rgba(200,90,70,.55)}
+#tUse{width:70px;height:70px;right:calc(5% + 104px + env(safe-area-inset-right));bottom:7%}
+#tUse.hot{border-color:rgba(255,210,140,.9);color:#fff;box-shadow:0 0 16px rgba(255,190,110,.45);animation:tpulse 1.1s infinite}
+@keyframes tpulse{50%{box-shadow:0 0 4px rgba(255,190,110,.2)}}
+#tRel{width:56px;height:56px;right:calc(5% + 6px + env(safe-area-inset-right));bottom:calc(12% + 104px)}
+#tWpn{width:56px;height:56px;right:calc(5% + 76px + env(safe-area-inset-right));bottom:calc(12% + 84px)}
+#tLight{width:52px;height:52px;right:calc(5% + 186px + env(safe-area-inset-right));bottom:7%}
+#tHeal{width:52px;height:52px;right:calc(5% + 140px + env(safe-area-inset-right));bottom:calc(7% + 80px)}
+#tTurn{width:52px;height:52px;right:calc(5% + 206px + env(safe-area-inset-right));bottom:calc(7% + 96px)}
+#tPause,#tBag{width:46px;height:46px;top:calc(10px + env(safe-area-inset-top));font-size:11px}
+#tPause{right:calc(12px + env(safe-area-inset-right))}
+#tBag{right:calc(66px + env(safe-area-inset-right))}
+#rotate{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;letter-spacing:.2em;color:#a89f8c;font-size:15px}
+#rotate div{font-size:56px;margin-bottom:16px;animation:rot 2.4s infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+@media (orientation:portrait){body.touch #rotate{display:flex}}
+.closeb{position:fixed;background:rgba(8,6,5,.9)!important;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));min-width:0;padding:8px 18px;font-size:14px;z-index:6;display:none}
+body.touch .closeb{display:block}
+body.touch .hint kbd,body.touch .hint{display:none}
+body.touch #radar{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));bottom:auto;width:118px;height:118px}
+body.touch #radarL{display:none}
+body.touch #obj{left:calc(142px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));max-width:40vw}
+body.touch #obj span{font-size:13px}
+body.touch #ammo{right:calc(5% + 100px + env(safe-area-inset-right));bottom:calc(12% + 70px);font-size:13px}
+body.touch #lightoff{left:auto;right:calc(5% + 186px);bottom:calc(7% + 58px);font-size:11px}
+body.touch #prompt{top:auto;bottom:calc(7% + 84px);font-size:14px}
+body.touch #subs{bottom:auto;top:calc(22% + env(safe-area-inset-top))}
+body.touch #subs div{font-size:13px;max-width:50vw}
+body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
+@media (max-height:520px){
+  #title h1{font-size:clamp(34px,8vw,64px)} #title .sub{margin-bottom:14px;font-size:11px} #title .ctl{margin-top:12px;font-size:11px;line-height:1.6}
+  .btn{padding:7px 20px;font-size:14px;margin:4px}
+  .panel{height:94vh;width:96vw}
+  .tab{padding:7px 16px;font-size:12px}
+  .grid{grid-template-columns:repeat(4,70px);grid-auto-rows:70px;gap:6px;padding:10px}
+  .slot{font-size:9px} .slot img{width:46px;height:46px}
+  .desc{padding:10px 14px;font-size:12px;line-height:1.45} .desc img{width:100px;height:100px}
+  .health,.obj2{padding:5px 12px;font-size:11px}
+  .paper{padding:18px 22px;font-size:12px;max-height:84vh}
+  #pause>div:first-child{font-size:18px!important;margin-bottom:6px!important}
+  #pause .opt{margin:6px 0;font-size:12px} #pause input{width:130px}
+  #pwrap{gap:18px} #pmap{max-height:70vh;max-width:58vw}
+  .dial .d{width:52px;height:66px;font-size:38px} .dial button{width:52px;height:40px}
+  #dead h2{font-size:40px;margin-bottom:14px} #endo h2{font-size:30px} #endo p{font-size:12px;line-height:1.5;max-width:80vw}
+}
 </style>
 </head>
 <body>
@@ -100,6 +159,11 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
     No mouse lock? Turn with <kbd>←</kbd> <kbd>→</kbd> or right-drag. &nbsp; Headphones recommended.<br>
     <a href="classic.html">Play the original 2.5D version</a>
   </div>
+  <div class="ctl" id="ctlTouch" style="display:none">
+    Left thumb: drag to move (push to the edge to run) &nbsp;·&nbsp; Right thumb: swipe to look<br>
+    Tap <b>USE</b> when it glows · <b>ATTACK</b> to strike or fire · <b>BAG</b> for items, files &amp; map · <b>II</b> to pause<br>
+    Headphones recommended. &nbsp;<a href="classic.html">Original 2.5D version</a>
+  </div>
 </div>
 
 <div id="inv" class="ov"><div class="panel">
@@ -107,16 +171,22 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
   <div class="body" id="invBody"></div>
   <div class="health" id="invHealth"></div>
   <div class="obj2" id="invObj"></div>
-</div><div class="hint"><kbd>Tab</kbd> close</div></div>
+</div><div class="hint"><kbd>Tab</kbd> close</div><button class="btn closeb" id="invClose">CLOSE</button></div>
 
-<div id="note" class="ov"><div class="paper" id="noteText"></div><div class="hint"><kbd>E</kbd> / <kbd>Esc</kbd> close</div></div>
+<div id="note" class="ov"><div class="paper" id="noteText"></div><div class="hint"><kbd>E</kbd> / <kbd>Esc</kbd> close</div><button class="btn closeb" id="noteClose">CLOSE</button></div>
 
 <div id="keypad" class="ov">
   <div style="letter-spacing:.2em">A rusted three-dial combination lock.</div>
   <div class="dials" id="dials"></div>
-  <button class="btn" id="kTry">TRY THE LOCK</button>
+  <button class="btn" id="kTry">TRY THE LOCK</button><button class="btn closeb" id="kBack">STEP BACK</button>
   <div class="hint"><kbd>←</kbd><kbd>→</kbd> select &nbsp; <kbd>↑</kbd><kbd>↓</kbd> or digits turn &nbsp; <kbd>Enter</kbd> try &nbsp; <kbd>Esc</kbd> step back</div>
 </div>
+
+<div id="touch"><div id="tzone"></div><div id="tStick"><div id="tKnob"></div></div>
+  <div class="tb" id="tAtk">ATTACK</div><div class="tb" id="tUse">USE</div><div class="tb" id="tRel">RELOAD</div><div class="tb" id="tWpn">SWAP</div>
+  <div class="tb" id="tLight">LIGHT</div><div class="tb" id="tHeal">HEAL</div><div class="tb" id="tTurn">TURN</div>
+  <div class="tb" id="tBag">BAG</div><div class="tb" id="tPause">II</div></div>
+<div id="rotate"><div>📱</div>TURN YOUR DEVICE SIDEWAYS</div>
 
 <div id="dead" class="ov"><h2>YOU DIED</h2>
   <button class="btn" id="bLoad">RETURN TO LAST LANTERN</button>
@@ -128,7 +198,7 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
   <div id="pmapw"><canvas id="pmap"></canvas><div id="pleg"></div></div>
   <div id="popts">
   <div class="opt">Render quality <input id="qual" type="range" min="0.5" max="1.5" step="0.25" value="1"> <span id="qualv"></span></div>
-  <div class="opt">Mouse sensitivity <input id="sens" type="range" min="0.5" max="2" step="0.1" value="1"></div>
+  <div class="opt"><span id="sensL">Mouse sensitivity</span> <input id="sens" type="range" min="0.5" max="2" step="0.1" value="1"></div>
   <div class="opt"><label><input id="shad" type="checkbox" checked> Flashlight shadows</label></div>
   <button class="btn" id="bResume">RESUME</button>
   <button class="btn" id="bQuit">QUIT TO TITLE</button>
