@@ -310,13 +310,20 @@ function buildDoor(x, y, ch){
   const mats = [mA, mA, mA, mA, mB, mA];
   const mkBox = (w, h, px, py) => { const bg = new THREE.BoxGeometry(w, h, TS); const uv = bg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 2, uv.getY(i) * h / 2); const m = new THREE.Mesh(bg, mats); m.position.set(px, py, 0); m.castShadow = m.receiveShadow = true; g.add(m); };
   mkBox(pw, WH, -TS / 2 + pw / 2, WH / 2); mkBox(pw, WH, TS / 2 - pw / 2, WH / 2); mkBox(ow, WH - oh, 0, oh + (WH - oh) / 2);
+  // painted casing around both faces of the opening, so a doorway reads as a door from either room
+  const trimM = pbr('weathered_planks', { color: ch === '3' ? 0x4a4038 : 0x7a6650 }); const tw = .11, td = .05;
+  for (const zs of [-1, 1]){ const z = zs * (TS / 2 + td / 2 - .005);
+    for (const sx of [-1, 1]){ const m = new THREE.Mesh(new THREE.BoxGeometry(tw, oh + tw, td), trimM); m.position.set(sx * (ow / 2 + tw / 2), (oh + tw) / 2, z); m.castShadow = m.receiveShadow = true; g.add(m); }
+    const top = new THREE.Mesh(new THREE.BoxGeometry(ow + tw * 2 + .06, tw * 1.3, td + .015), trimM); top.position.set(0, oh + tw * .65, z); top.castShadow = top.receiveShadow = true; g.add(top); }
   const d = { x, y, ch, ns, g, open: false, t: 0, target: 0, locked: ch !== 'D' };
   if (ch === '3'){
     const gate = place('rollershutter_door', 0, 0, 0, { parent: g, solid: false }); const bb = new THREE.Box3().setFromObject(gate.children[0]); const sz = bb.getSize(new THREE.Vector3());
     gate.children[0].scale.multiply(new THREE.Vector3(ow / sz.x, oh / sz.y, 1)); gate.position.set(0, 0, .55); d.panel = gate; d.kind = 'roll';
     d.light = new THREE.Mesh(new THREE.SphereGeometry(.04, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2010 })); d.light.position.set(ow / 2 + .15, 2.2, .95); g.add(d.light);
   } else {
-    const hinge = new THREE.Group(); hinge.position.set(-ow / 2, 0, 0); g.add(hinge);
+    // the door hangs at the face of the doorway it swings toward, so it opens out into the room and stays in view
+    const sw = ch === '1' ? -1 : 1, face = TS / 2 - .045; d.sw = sw;
+    const hinge = new THREE.Group(); hinge.position.set(-ow / 2, 0, -sw * face); g.add(hinge);
     const dm = pbr('rough_pine_door', { color: ch === '2' ? 0x6a5040 : ch === 'L' ? 0x907060 : 0xb0a090 });
     const pg = new THREE.BoxGeometry(ow - .04, oh - .02, .07); const pm = new THREE.Mesh(pg, [pbr('weathered_planks', { color: 0x504030 }), pbr('weathered_planks', { color: 0x504030 }), pbr('weathered_planks', { color: 0x504030 }), pbr('weathered_planks', { color: 0x504030 }), dm, dm]);
     pm.position.set(ow / 2, oh / 2, 0); pm.castShadow = pm.receiveShadow = true; hinge.add(pm);
@@ -327,7 +334,7 @@ function buildDoor(x, y, ch){
     if (ch === '1'){ // chains on the outside (local +z = sideB = south/outside)
       const chM = new THREE.MeshStandardMaterial({ color: 0x6a6a66, metalness: .9, roughness: .45 }); const chain = new THREE.Group();
       for (const s of [-1, 1]) for (let i = 0; i < 14; i++){ const t = i / 13; const l = new THREE.Mesh(new THREE.TorusGeometry(.045, .012, 5, 10), chM); l.position.set(lerp(-.75, .75, t), lerp(.35, 2.0, s > 0 ? t : 1 - t), .1 + (i % 2) * .01); l.rotation.set(i % 2 ? Math.PI / 2 : 0, 0, s * .9); l.castShadow = true; chain.add(l); }
-      const lock = new THREE.Mesh(new THREE.BoxGeometry(.12, .14, .05), new THREE.MeshStandardMaterial({ color: 0x8a7030, metalness: .8, roughness: .5 })); lock.position.set(0, 1.17, .14); chain.add(lock); g.add(chain); d.chain = chain;
+      const lock = new THREE.Mesh(new THREE.BoxGeometry(.12, .14, .05), new THREE.MeshStandardMaterial({ color: 0x8a7030, metalness: .8, roughness: .5 })); lock.position.set(0, 1.17, .14); chain.add(lock); chain.position.z = face; g.add(chain); d.chain = chain;
     }
     if (ch === '4'){ const lk = new THREE.Group(); const bm = new THREE.MeshStandardMaterial({ color: 0x9a7a30, metalness: .85, roughness: .4 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(.14, .16, .05), bm); lk.add(body); for (let i = 0; i < 3; i++){ const dl = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .03, 12), new THREE.MeshStandardMaterial({ color: 0x2a2a28, metalness: .7, roughness: .4 })); dl.rotation.z = Math.PI / 2; dl.position.set(-.035 + i * .035, -.02, .03); lk.add(dl); }
@@ -337,7 +344,7 @@ function buildDoor(x, y, ch){
   doors[dkey(x, y)] = d;
 }
 function setDoor(d, open, instant){ d.open = open; d.target = open ? 1 : 0; if (instant){ d.t = d.target; animDoor(d); } if (d.chain) d.chain.visible = !flags.door['1'] || (flags.jammed && false); }
-function animDoor(d){ if (d.kind === 'roll') d.panel.position.y = d.t * 2.6; else d.panel.rotation.y = (d.ch === '1' || d.ch === '4' ? -1 : 1) * d.t * 1.75; }
+function animDoor(d){ if (d.kind === 'roll') d.panel.position.y = d.t * 2.6; else d.panel.rotation.y = d.sw * d.t * 1.62; }
 
 // ===================================================================== ENTITIES / PROPS
 let ents = [];
@@ -1082,8 +1089,8 @@ let prompt = '';
 
 // ===================================================================== MAPS
 // the explored-house map, shared by the inventory tab and the pause screen
-const MAP_LEGEND = '<span style="color:#8a2a20">■</span> door &nbsp; <span style="color:#a08a40">■</span> saferoom &nbsp; <span style="color:#ffb050">●</span> lantern (save) &nbsp; <span style="color:#7fb0c0">●</span> Eli &nbsp; ▲ you';
-function tileCol(x, y){ const ch = at(x, y); return WALLC.includes(ch) ? (ch === 'T' ? '#1d2a1c' : '#5a5246') : DOORC.includes(ch) ? '#8a2a20' : ch === '~' ? '#13262c' : safeT[y * MW + x] ? '#3d3418' : isOut(ch) ? '#24261a' : '#2a2620'; }
+const MAP_LEGEND = '<span style="color:#8a2a20">■</span> closed door &nbsp; <span style="color:#c88a3a">■</span> open door &nbsp; <span style="color:#a08a40">■</span> saferoom &nbsp; <span style="color:#ffb050">●</span> lantern (save) &nbsp; <span style="color:#7fb0c0">●</span> Eli &nbsp; ▲ you';
+function tileCol(x, y){ const ch = at(x, y); return WALLC.includes(ch) ? (ch === 'T' ? '#1d2a1c' : '#5a5246') : DOORC.includes(ch) ? (doors[dkey(x, y)] && doors[dkey(x, y)].open ? '#c88a3a' : '#8a2a20') : ch === '~' ? '#13262c' : safeT[y * MW + x] ? '#3d3418' : isOut(ch) ? '#24261a' : '#2a2620'; }
 function drawMap(c, sc){ c.width = MW * sc; c.height = MH * sc; const g = c.getContext('2d'); g.fillStyle = '#080706'; g.fillRect(0, 0, c.width, c.height);
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){ if (!visited[y * MW + x]) continue; g.fillStyle = tileCol(x, y); g.fillRect(x * sc, y * sc, sc, sc); }
   g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.beginPath(); for (let y = 0; y <= MH; y++){ g.moveTo(0, y * sc + .5); g.lineTo(c.width, y * sc + .5); } for (let x = 0; x <= MW; x++){ g.moveTo(x * sc + .5, 0); g.lineTo(x * sc + .5, c.height); } g.stroke();
@@ -1102,7 +1109,7 @@ function drawRadar(){ const c = $('radar'), g = c.getContext('2d'), W = c.width,
   const x0 = Math.floor(player.x - RADAR_R - 1), x1 = Math.ceil(player.x + RADAR_R + 1), y0 = Math.floor(player.y - RADAR_R - 1), y1 = Math.ceil(player.y + RADAR_R + 1);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){ if (x < 0 || y < 0 || x >= MW || y >= MH) continue; const ch = at(x, y), wall = WALLC.includes(ch), door = DOORC.includes(ch);
     if (!wall && !door && !visited[y * MW + x]) continue; const dd = Math.hypot(x + .5 - player.x, y + .5 - player.y); if (dd > RADAR_R + 1) continue;
-    g.globalAlpha = clamp(1.25 - dd / RADAR_R, .15, 1) * (wall || door ? 1 : .55); g.fillStyle = door ? '#a8392a' : wall ? (ch === 'T' ? '#2c4028' : '#75684f') : tileCol(x, y);
+    g.globalAlpha = clamp(1.25 - dd / RADAR_R, .15, 1) * (wall || door ? 1 : .55); g.fillStyle = door ? (doors[dkey(x, y)] && doors[dkey(x, y)].open ? '#e0a050' : '#a8392a') : wall ? (ch === 'T' ? '#2c4028' : '#75684f') : tileCol(x, y);
     g.fillRect((x - player.x) * s, (y - player.y) * s, s + .6, s + .6); }
   g.globalAlpha = 1;
   // contacts
