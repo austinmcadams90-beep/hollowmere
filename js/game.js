@@ -112,7 +112,7 @@ addEventListener('resize', resize); resize();
 
 // ===================================================================== ASSETS
 const TEXN = ['decrepit_wallpaper', 'weathered_planks', 'weathered_plank_siding', 'old_wood_floor', 'dark_wooden_planks', 'mossy_stone_wall', 'mossy_cobblestone', 'rusty_corrugated_iron', 'garage_floor', 'brown_mud_leaves_01', 'rough_pine_door', 'rusted_shutter', 'bark_willow', 'weathered_brown_planks'];
-const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'pistol', 'knife', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'rollershutter_door', 'abel', 'eli', 'crawler', 'silt_risen'];
+const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'pistol', 'knife', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'rollershutter_door', 'abel', 'eli', 'stalker', 'crawler', 'silt_risen'];
 const TEX = {}, MOD = {};
 const texLoader = new THREE.TextureLoader(), gltfLoader = new GLTFLoader(); gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -492,28 +492,26 @@ function makeHuman(key, height){
 function playClip(h, name, fade = .35, ts = 1){ const a = h.acts[name]; if (!a) return; a.timeScale = ts; if (h.cur === name) return; const prev = h.acts[h.cur]; a.reset(); a.play(); if (prev) a.crossFadeFrom(prev, fade, false); h.cur = name; }
 // add a rotation about a bone's local axis on top of whatever the animation set this frame
 function boneAdd(h, name, axis, ang){ const b = h.bones[name]; if (!b || !ang) return; _ax.set(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0); b.quaternion.multiply(_q.setFromAxisAngle(_ax, ang)); }
-// Abel: mud to the knees, old blood on the overalls, a sallow face
-function grimeAbel(h){ for (const o of h.meshes){ const mats = Array.isArray(o.material) ? o.material : [o.material];
-  o.material = mats.map(src => { const mt = src.clone(); const part = mt.name;
-    mt.onBeforeCompile = sh => {
-      sh.vertexShader = 'varying vec3 vBP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBP = vec3(position.x, position.z, -position.y);');
-      sh.fragmentShader = 'varying vec3 vBP;\n' + NOISE_GLSL + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        { float h = vBP.y / 180.; vec3 p = vBP * .05; float n = vn3(p * 2.) * .6 + vn3(p * 6.) * .4;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))), ${part === 'head' ? '.45' : '.35'}) * ${part === 'head' ? 'vec3(.92, .9, .8)' : 'vec3(.78, .74, .68)'};
-          float mud = (1. - smoothstep(.08, .42, h + (n - .5) * .25)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.07, .055, .035), mud * .85);
-          float bl = smoothstep(.62, .78, vn3(p * 3.5 + 7.) ) * smoothstep(.3, .5, h) * (1. - smoothstep(.6, .85, h)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12, .015, .01), bl * .9);
-          float mold = smoothstep(.6, .8, vn3(p * 9. + 2.)); diffuseColor.rgb *= 1. - mold * .35; }`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor - (1. - smoothstep(.08, .42, vBP.y / 180.)) * .45, .25, 1.);');
-    };
-    mt.customProgramCacheKey = () => 'abel_' + part; return mt; });
-  if (o.material.length === 1) o.material = o.material[0]; } }
-// silt: wet black flesh that can be revealed from the feet up (uRise 0..1.1) and melts back down
 function makeEli(){ const h = makeHuman('eli', 1.76); playClip(h, 'crouch', 0); h.mixer.update(.5); return h; }
 let stalkerC;
+// Abel, drowned and given back: a Tripo 3D model from the concept art, rigged by Tripo with idle, walk, run, slash and fall clips
+const STALK_SPEED = { walk: .68, run: 1.75 }; // metres per second at his 2.05 m height
 function buildStalker(){
-  stalkerC = makeHuman('abel', 1.96); grimeAbel(stalkerC); scene.add(stalkerC.root);
-  const hand = stalkerC.bones.Bip01_R_Hand; if (hand){ stalkerC.root.updateMatrixWorld(true); const sp = MOD.rusted_spade_01.scene.clone(true); box3.setFromObject(sp); const ws = new THREE.Vector3(); hand.getWorldScale(ws);
-    sp.scale.setScalar(1.05 / (box3.max.y - box3.min.y) / ws.x); sp.rotation.set(0, 0, Math.PI / 2); sp.position.set(.4 / ws.x, 0, 0); sp.traverse(o => { if (o.isMesh) o.castShadow = true; }); hand.add(sp); }
+  const src = MOD.stalker, root = new THREE.Group(), m = SkeletonUtils.clone(src.scene), inner = new THREE.Group(); inner.rotation.y = -Math.PI / 2; inner.add(m); root.add(inner); // model faces +x
+  const mixer = new THREE.AnimationMixer(m), acts = {}; for (const c of src.animations) acts[c.name] = mixer.clipAction(c);
+  for (const n of ['fall', 'slash']){ acts[n].setLoop(THREE.LoopOnce); acts[n].clampWhenFinished = true; }
+  acts.idle.play(); mixer.update(0); root.updateMatrixWorld(true);
+  box3.setFromObject(inner, true); inner.scale.setScalar(2.05 / (box3.max.y - box3.min.y)); root.updateMatrixWorld(true); box3.setFromObject(inner, true); inner.position.y = -box3.min.y; root.updateMatrixWorld(true);
+  const bones = {}, meshes = []; m.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; meshes.push(o);
+    // drowned: darker, greyer and wet, so the flashlight slides off him
+    const mt = o.material = o.material.clone(); mt.color.setRGB(.4, .44, .4); mt.roughness = .6; mt.metalness = 0; mt.metalnessMap = null; } });
+  const hp = bones.Hip.getWorldPosition(new THREE.Vector3()); root.worldToLocal(hp);
+  stalkerC = { root, model: inner, mixer, acts, bones, meshes, cur: 'idle', baseY: inner.position.y, hip: bones.Hip, hx: hp.x, hz: hp.z };
+  // his rusted spade, gripped near the top of the haft so the blade hangs by his feet
+  const hand = bones.R_Hand, sp = MOD.rusted_spade_01.scene.clone(true); box3.setFromObject(sp); const len = box3.max.y - box3.min.y, sc = 1.05 / len; sp.scale.setScalar(sc);
+  const hw = hand.getWorldPosition(new THREE.Vector3()); sp.rotation.x = .18; sp.position.set(hw.x, hw.y - (box3.min.y + len * .8) * sc, hw.z + .04);
+  sp.traverse(o => { if (o.isMesh) o.castShadow = true; }); root.add(sp); root.updateMatrixWorld(true); hand.attach(sp);
+  scene.add(root);
 }
 // silt-born: a many-limbed crawler (Tripo 3D, rigged with a walk cycle) that, once it notices you, sinks into a black
 // puddle and draws itself up out of it as a tall dripping figure (Tripo 3D, moved and dissolved in a shader)
@@ -769,16 +767,18 @@ function updateStalker(dt){
   S.sayT -= dt; S.cool -= dt; S.stag -= dt; let moving = 0;
   const done = () => { const R = stalkerC; R.root.position.set(S.x * TS, 0, S.y * TS); R.root.rotation.y = lerpAng(R.root.rotation.y, Math.PI / 2 - S.a, dt * 8); R.model.position.y = R.baseY;
     const ms = moving * TS; let clip = 'idle', ts = 1;
-    if (S.state === 'down') clip = 'crouch'; else if (S.state === 'intro') clip = 'angry';
-    else if (ms > 1.7){ clip = 'runfast'; ts = clamp(ms / CLIP_SPEED.runfast * 1.3, .62, 1.3); }
-    else if (ms > .12){ clip = S.state === 'wander' ? 'walk' : 'walknorm'; ts = clamp(ms / CLIP_SPEED[clip], .5, 2.2); }
-    else if (S.state === 'search' || S.state === 'investigate') clip = 'look';
-    if (clip === 'idle' || clip === 'look'){ S.holdT = (S.holdT || 0) - dt; if (S.holdT > 0 && /^(walk|run)/.test(R.cur)){ clip = R.cur; ts = R.acts[clip].timeScale; } } else S.holdT = .3;
-    playClip(R, clip, clip === 'crouch' ? .5 : .3, ts); R.mixer.update(dt);
-    S.strikeT = Math.max(0, (S.strikeT || 0) - dt); let arm = 0;
-    if (S.wind > 0) arm = -2.75 * Math.min(1, (1 - S.wind / .55) * 1.8);
-    else if (S.strikeT > 0){ const u = 1 - S.strikeT / .38; arm = u < .3 ? -2.75 + 2.3 * u / .3 : -.45 * (1 - (u - .3) / .7); }
-    boneAdd(R, 'Bip01_R_UpperArm', 'z', arm); boneAdd(R, 'Bip01_R_Forearm', 'z', arm * .25); };
+    if (S.state === 'down') clip = 'fall'; else if (S.state === 'intro') ts = 1.5;
+    else if (ms > 1.2){ clip = 'run'; ts = clamp(ms / STALK_SPEED.run, .7, 2.1); }
+    else if (ms > .12){ clip = 'walk'; ts = clamp(ms / STALK_SPEED.walk, .5, 2.4); }
+    else if (S.state === 'search' || S.state === 'investigate') ts = .6;
+    if (clip === 'idle'){ S.holdT = (S.holdT || 0) - dt; if (S.holdT > 0 && /^(walk|run)/.test(R.cur)){ clip = R.cur; ts = R.acts[clip].timeScale; } } else S.holdT = .3;
+    S.strikeT = Math.max(0, (S.strikeT || 0) - dt);
+    if (S.wind > 0 || S.strikeT > 0){ // the slash clip raises the spade from 1.3 s, peaks at 1.85 s and comes down at about 2.15 s
+      if (R.cur !== 'slash'){ playClip(R, 'slash', .15); R.acts.slash.time = 1.3 + Math.max(0, .55 - S.wind); } }
+    else { const was = R.cur; playClip(R, clip, clip === 'fall' ? .25 : .3, ts); if (clip === 'fall' && was !== 'fall') R.acts.fall.time = 1; } // skip the clip's standing start
+    R.mixer.update(dt);
+    // keep his hips over the spot he stands on (the run clip drifts forward)
+    R.model.position.x = R.model.position.z = 0; R.root.updateMatrixWorld(true); R.hip.getWorldPosition(v3); R.root.worldToLocal(v3); R.model.position.x = R.hx - v3.x; R.model.position.z = R.hz - v3.z; };
   if (S.state === 'intro'){ S.t -= dt; S.a = Math.atan2(player.y - S.y, player.x - S.x); if (S.t <= 0){ S.state = 'chase'; S.lost = 0; } done(); return; }
   if (S.state === 'down'){ S.t -= dt; if (S.t <= 0){ S.state = flags.freed ? 'finale' : 'search'; S.hp = 0; S.t = 8; S.tx = player.x; S.ty = player.y; SFX.growl(.6, panOf(S.x, S.y)); say("He's getting back up...", 3); } done(); return; }
   const toP = Math.atan2(player.y - S.y, player.x - S.x), facing = Math.abs(angDiff(toP, S.a));

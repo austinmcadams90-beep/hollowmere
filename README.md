@@ -8,7 +8,7 @@ The game is built with [three.js](https://threejs.org/) and has the following gr
 - physically based materials
 - real-time shadows from your flashlight and the moon
 - bloom, film grain and fog
-- motion-captured characters: Abel drags a spade with a limp, breaks into a sprint when he sees you, and swings overhead
+- Abel, a drowned farmer the river gave back: gaunt, grey and dripping silt, he drags a rusted spade, breaks into a run when he sees you, and brings it down two-handed over his head
 - silt-born crawlers: many-limbed, toothed things that skitter along the floor, then sink into a black puddle and draw themselves up out of it as tall, dripping figures that lurch at you
 
 Other features:
@@ -46,7 +46,7 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 ## Credits
 
 - **Textures and props:** [Poly Haven](https://polyhaven.com/) (CC0). The props include furniture, barrels, crates, lamps, trees, the rat, the bolt cutters, the rowboat shed shutter and the car.
-- **Crawlers, knife and pistol:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) (see `concept/`); the crawler's walk cycle was rigged and animated with Tripo.
-- **Characters and animations:** [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars and motion-capture clips (MIT, see `assets/models/LICENSE-rocketbox.md`). They were converted to glTF for this game. Abel is weathered and blood-stained in a shader, and the silt-born use a procedural wet-sludge material.
+- **Abel, the crawlers, knife and pistol:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) (see `concept/`). Abel's and the crawler's skeletons and animations were made with Tripo.
+- **Eli and his animations:** [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars and motion-capture clips (MIT, see `assets/models/LICENSE-rocketbox.md`). They were converted to glTF for this game.
 - **Engine:** [three.js](https://threejs.org/) (MIT, see `lib/LICENSE-three.txt`).
 - Story, map, puzzles, sound and code are original to this project.
