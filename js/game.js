@@ -112,7 +112,7 @@ addEventListener('resize', resize); resize();
 
 // ===================================================================== ASSETS
 const TEXN = ['decrepit_wallpaper', 'weathered_planks', 'weathered_plank_siding', 'old_wood_floor', 'dark_wooden_planks', 'mossy_stone_wall', 'mossy_cobblestone', 'rusty_corrugated_iron', 'garage_floor', 'brown_mud_leaves_01', 'rough_pine_door', 'rusted_shutter', 'bark_willow', 'weathered_brown_planks'];
-const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'service_pistol', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'rollershutter_door', 'abel', 'eli', 'silt'];
+const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'pistol', 'knife', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'rollershutter_door', 'abel', 'eli', 'crawler', 'silt_risen'];
 const TEX = {}, MOD = {};
 const texLoader = new THREE.TextureLoader(), gltfLoader = new GLTFLoader(); gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -354,7 +354,7 @@ function itemMesh(it){
   const brass = new THREE.MeshStandardMaterial({ color: 0xb08a3c, metalness: .9, roughness: .35 });
   switch (it){
     case 'cutters': return place('bolt_cutters_01', 0, 0, 0, { parent: g, len: .75, solid: false }) && g;
-    case 'pistol': place('service_pistol', 0, 0, 0, { parent: g, len: .24, solid: false }); return g;
+    case 'pistol': place('pistol', 0, 0, 0, { parent: g, len: .24, solid: false }); return g;
     case 'ammo': place('ammo_box', 0, 0, 0, { parent: g, len: .28, solid: false }); return g;
     case 'heron': { const r = new THREE.Mesh(new THREE.TorusGeometry(.04, .012, 8, 16), brass); r.position.x = -.06; const sh = new THREE.Mesh(new THREE.BoxGeometry(.13, .016, .016), brass); sh.position.x = .04; const t1 = new THREE.Mesh(new THREE.BoxGeometry(.016, .03, .016), brass); t1.position.set(.09, -.02, 0); const t2 = t1.clone(); t2.position.x = .065;
       g.add(r, sh, t1, t2); g.children.forEach(c => c.rotation.x = Math.PI / 2); g.position.y = .02; const w = new THREE.Group(); w.add(g); g.traverse(c => c.castShadow = true); return w; }
@@ -364,12 +364,9 @@ function itemMesh(it){
       const b = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, .14, 16), glass); b.position.y = .07; const n = new THREE.Mesh(new THREE.CylinderGeometry(.015, .02, .05, 12), glass); n.position.y = .165; const c = new THREE.Mesh(new THREE.CylinderGeometry(.017, .017, .025, 10), new THREE.MeshStandardMaterial({ color: 0x6a4a2a })); c.position.y = .2;
       const lb = new THREE.Mesh(new THREE.CylinderGeometry(.046, .046, .05, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xd8cfb2, roughness: 1 })); lb.position.y = .07; g.add(b, n, c, lb); g.traverse(o => o.castShadow = true); return g; }
     case 'note': { const p = new THREE.Mesh(new THREE.PlaneGeometry(.24, .3), new THREE.MeshStandardMaterial({ map: paperTex, roughness: 1, side: THREE.DoubleSide })); p.rotation.x = -Math.PI / 2; p.rotation.z = R() * 2; p.position.y = .005; g.add(p); return g; }
-    case 'knife': { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(.15, 0); sh.quadraticCurveTo(.19, .004, .205, .022); sh.quadraticCurveTo(.16, .028, .11, .03); sh.lineTo(0, .03); sh.lineTo(0, 0);
-      const bg = new THREE.ExtrudeGeometry(sh, { depth: .003, bevelEnabled: true, bevelThickness: .0015, bevelSize: .0015, bevelSegments: 1 }); bg.translate(0, -.015, -.0015); bg.rotateY(Math.PI / 2);
-      const bl = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0xb8b4ac, metalness: .55, roughness: .3 }));
-      const hd = new THREE.Mesh(new THREE.CapsuleGeometry(.014, .085, 4, 10), new THREE.MeshStandardMaterial({ color: 0x5a3420, roughness: .65 })); hd.rotation.x = Math.PI / 2; hd.scale.set(1, 1, 1.25); hd.position.z = .058;
-      const bo = new THREE.Mesh(new THREE.CylinderGeometry(.017, .017, .012, 12), new THREE.MeshStandardMaterial({ color: 0xa08040, metalness: .7, roughness: .35 })); bo.rotation.x = Math.PI / 2; bo.position.z = .006;
-      g.add(bl, hd, bo); return g; }
+    case 'knife': { // worn folding knife (Tripo 3D): blade toward -z, the bolster at the origin where the hand grips
+      const o = MOD.knife.scene.clone(true); box3.setFromObject(o); const sz = box3.getSize(new THREE.Vector3()), sc = .3 / sz.z; o.scale.setScalar(sc); box3.setFromObject(o); o.position.sub(box3.getCenter(new THREE.Vector3()));
+      o.traverse(m => { if (m.isMesh) m.castShadow = true; }); const k = new THREE.Group(); k.add(o); k.rotation.y = Math.PI; k.position.z = .03; g.add(k); return g; }
   }
   return g;
 }
@@ -511,19 +508,6 @@ function grimeAbel(h){ for (const o of h.meshes){ const mats = Array.isArray(o.m
     mt.customProgramCacheKey = () => 'abel_' + part; return mt; });
   if (o.material.length === 1) o.material = o.material[0]; } }
 // silt: wet black flesh that can be revealed from the feet up (uRise 0..1.1) and melts back down
-function siltMaterial(){ const u = { uRise: { value: 1.1 }, uT: { value: 0 } };
-  const mt = new THREE.MeshPhysicalMaterial({ color: 0x060605, roughness: .4, metalness: 0, clearcoat: .8, clearcoatRoughness: .16, specularIntensity: .6, side: THREE.DoubleSide });
-  mt.onBeforeCompile = sh => { sh.uniforms.uRise = u.uRise; sh.uniforms.uT = u.uT;
-    sh.vertexShader = 'uniform float uT; varying vec3 vBP;\n' + NOISE_GLSL + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vBP = vec3(position.x, position.z, -position.y); transformed += normal * (vn3(position * .11 + vec3(0., uT * .6, 0.)) - .4) * 3.4;`);
-    sh.fragmentShader = 'uniform float uRise, uT; varying vec3 vBP;\n' + NOISE_GLSL + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      float hN = vBP.y / 185.; float edge = uRise - vn3(vBP * .07 + vec3(0., -uT * 1.5, 0.)) * .08;
-      if (hN > edge) discard;
-      float drip = (1. - smoothstep(0., .05, edge - hN)); float n = vn3(vBP * .05 + vec3(0., -uT * .4, 0.));
-      diffuseColor.rgb = mix(vec3(.0025, .0025, .002), vec3(.014, .009, .005), n * .5 + drip * .6);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = .3 + vn3(vBP * .12) * .35;');
-  };
-  mt.customProgramCacheKey = () => 'silt'; mt.userData.u = u; return mt; }
 function makeEli(){ const h = makeHuman('eli', 1.76); playClip(h, 'crouch', 0); h.mixer.update(.5); return h; }
 let stalkerC;
 function buildStalker(){
@@ -531,37 +515,47 @@ function buildStalker(){
   const hand = stalkerC.bones.Bip01_R_Hand; if (hand){ stalkerC.root.updateMatrixWorld(true); const sp = MOD.rusted_spade_01.scene.clone(true); box3.setFromObject(sp); const ws = new THREE.Vector3(); hand.getWorldScale(ws);
     sp.scale.setScalar(1.05 / (box3.max.y - box3.min.y) / ws.x); sp.rotation.set(0, 0, Math.PI / 2); sp.position.set(.4 / ws.x, 0, 0); sp.traverse(o => { if (o.isMesh) o.castShadow = true; }); hand.add(sp); }
 }
-// silt-born: crawls as a glossy blob, then pulls itself up into a human shape when it notices you
+// silt-born: a many-limbed crawler (Tripo 3D, rigged with a walk cycle) that, once it notices you, sinks into a black
+// puddle and draws itself up out of it as a tall dripping figure (Tripo 3D, moved and dissolved in a shader)
 const crawlers = [];
+const puddleMat = new THREE.MeshPhysicalMaterial({ color: 0x030303, roughness: .12, metalness: .1, clearcoat: 1, clearcoatRoughness: .05, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+function risenMaterial(src, bb){ const u = { uRise: { value: 1.2 }, uT: { value: Math.random() * 9 }, uLean: { value: 0 }, uSway: { value: 0 }, uMinY: { value: bb.min.y }, uH: { value: bb.max.y - bb.min.y } };
+  const mt = src.clone(); mt.side = THREE.DoubleSide;
+  mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
+    sh.vertexShader = 'uniform float uT, uLean, uSway, uMinY, uH; varying float vH; varying vec3 vOP;\n' + NOISE_GLSL + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float h = clamp((position.y - uMinY) / uH, 0., 1.); vH = h; vOP = position;
+      float hh = h * h; transformed.x += (uLean + sin(uT * 1.1 + h * 3.) * .015) * hh * uH;           // lean / lunge toward +x (its front)
+      transformed.z += (uSway + sin(uT * .8 + h * 2.3) * .02) * hh * uH;                             // slow side-to-side sway
+      transformed += normal * (vn3(position / uH * 18. + vec3(0., uT * .9, 0.)) - .5) * .012 * uH;   // crawling surface`);
+    sh.fragmentShader = 'uniform float uRise, uT; varying float vH; varying vec3 vOP;\n' + NOISE_GLSL + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float edge = uRise - vn3(vOP * 30. + vec3(0., -uT * 1.4, 0.)) * .1; if (vH > edge) discard;
+      float wet = smoothstep(edge - .07, edge, vH); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.01, .009, .007), wet * .85);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor *= .7;');
+  };
+  mt.customProgramCacheKey = () => 'risen'; mt.userData.u = u; return mt; }
 function makeCrawler(){
-  const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
-  const bg = new THREE.SphereGeometry(.32, 28, 18); const p = bg.attributes.position; for (let i = 0; i < p.count; i++){ v3.fromBufferAttribute(p, i); const n = 1 + Math.sin(v3.x * 17) * Math.sin(v3.y * 13 + 1) * Math.sin(v3.z * 11) * .25 + (Math.random() - .5) * .05; v3.multiplyScalar(n); p.setXYZ(i, v3.x, v3.y, v3.z); } bg.computeVertexNormals();
-  const silt = new THREE.MeshPhysicalMaterial({ color: 0x040505, roughness: .25, metalness: .1, clearcoat: 1, clearcoatRoughness: .08 });
-  const b = new THREE.Mesh(bg, silt); b.scale.set(1.25, .62, 1.05); b.position.y = .25; b.castShadow = true; body.add(b);
-  const mouth = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 10), new THREE.MeshStandardMaterial({ color: 0x3a0604, roughness: .3 })); mouth.scale.set(1.1, .55, .4); mouth.position.set(0, .25, .32); body.add(mouth);
-  const teethM = new THREE.MeshStandardMaterial({ color: 0xd8d0b8, roughness: .4 }); for (let i = 0; i < 9; i++){ const t = new THREE.Mesh(new THREE.ConeGeometry(.012, .05, 5), teethM); const a = (i / 8 - .5) * 2.2; t.position.set(Math.sin(a) * .11, .27 + (i % 2 ? -.04 : .03), .34 + Math.cos(a) * .02); t.rotation.x = i % 2 ? 0 : Math.PI; body.add(t); }
-  const legs = []; for (let i = 0; i < 6; i++){ const side = i < 3 ? -1 : 1, k = i % 3; const hip = new THREE.Group(); hip.position.set(side * .3, .25, (k - 1) * .2); const lg = new THREE.Mesh(new THREE.CylinderGeometry(.012, .035, .55, 6), silt); lg.position.y = -.25; lg.castShadow = true; hip.add(lg); hip.rotation.z = side * -1.1; hip.rotation.x = (k - 1) * .4; body.add(hip); legs.push({ hip, side, k }); }
-  // the human form it becomes
-  const man = makeHuman('silt', 1.8 + Math.random() * .12); const sm = siltMaterial(); for (const o of man.meshes) o.material = sm; man.silt = sm.userData.u; man.root.visible = false; g.add(man.root);
-  man.acts.shamble.time = Math.random() * 2;
-  scene.add(g); return { g, body, legs, man, blobMat: silt };
+  const g = new THREE.Group();
+  // crawling form: skinned and animated; models face +x, the game faces +z
+  const crawl = new THREE.Group(); g.add(crawl); const cm = SkeletonUtils.clone(MOD.crawler.scene); const ci = new THREE.Group(); ci.rotation.y = -Math.PI / 2; ci.add(cm); crawl.add(ci);
+  const mixer = new THREE.AnimationMixer(cm); const walk = mixer.clipAction(MOD.crawler.animations[0]); walk.play(); walk.time = Math.random() * 3; mixer.update(0);
+  cm.traverse(o => { if (o.isMesh){ o.frustumCulled = false; o.castShadow = true; } }); ci.updateMatrixWorld(true);
+  box3.setFromObject(ci, true); const sz = box3.getSize(new THREE.Vector3()); const sc = 1.35 / Math.max(sz.x, sz.z); ci.scale.setScalar(sc); ci.updateMatrixWorld(true); box3.setFromObject(ci, true); ci.position.y = -box3.min.y;
+  // risen form: a static mesh moved in its shader
+  const rise = new THREE.Group(); g.add(rise); const rm = MOD.silt_risen.scene.clone(true); const ri = new THREE.Group(); ri.rotation.y = -Math.PI / 2; ri.add(rm); rise.add(ri);
+  let u = null; rm.traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); o.material = risenMaterial(o.material, o.geometry.boundingBox); u = o.material.userData.u; o.castShadow = true; o.frustumCulled = false; });
+  box3.setFromObject(ri); const rs = (1.85 + Math.random() * .15) / (box3.max.y - box3.min.y); ri.scale.setScalar(rs); ri.updateMatrixWorld(true); box3.setFromObject(ri); ri.position.y = -box3.min.y; rise.visible = false;
+  const puddle = new THREE.Mesh(new THREE.CircleGeometry(.55, 28), puddleMat.clone()); puddle.rotation.x = -Math.PI / 2; puddle.position.y = .012; puddle.visible = false; g.add(puddle);
+  scene.add(g); return { g, crawl, ci, ciY: ci.position.y, mixer, walk, riseG: rise, ri, riY: ri.position.y, u, puddle };
 }
-
-// the pistol asset holds two pistols, magazines and a round in one mesh: keep only the lower, wood-grip pistol
-function isolatePistol(root){ root.updateMatrixWorld(true); root.traverse(o => { if (!o.isMesh) return; const g = o.geometry, pos = g.attributes.position, idx = g.index; const keep = []; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  const n = idx ? idx.count : pos.count; for (let i = 0; i < n; i += 3){ const i0 = idx ? idx.getX(i) : i, i1 = idx ? idx.getX(i + 1) : i + 1, i2 = idx ? idx.getX(i + 2) : i + 2;
-    a.fromBufferAttribute(pos, i0).applyMatrix4(o.matrixWorld); b.fromBufferAttribute(pos, i1).applyMatrix4(o.matrixWorld); c.fromBufferAttribute(pos, i2).applyMatrix4(o.matrixWorld); a.add(b).add(c).divideScalar(3);
-    if (a.y < .095 && a.x > -.075 && !(a.x > .04 && a.x < .072 && a.y < -.003)) keep.push(i0, i1, i2); }
-  const ng = g.clone(); ng.setIndex(keep); ng.boundingBox = null; ng.boundingSphere = null; o.geometry = ng; }); }
 
 // ===================================================================== VIEWMODEL
 const vAmb = new THREE.AmbientLight(0xffffff, .3); vScene.add(vAmb); const vDir = new THREE.DirectionalLight(0xfff0d8, 1.2); vDir.position.set(-.3, .7, .6); vScene.add(vDir, vCam);
 let vPistol, vKnife, vFlash;
 function buildViewmodel(){
-  vPistol = new THREE.Group(); const p = MOD.service_pistol.scene.clone(true); box3.setFromObject(p); const sz = box3.getSize(new THREE.Vector3()); p.scale.setScalar(.22 / Math.max(sz.x, sz.z)); box3.setFromObject(p); p.position.sub(box3.getCenter(new THREE.Vector3())); const pg = new THREE.Group(); pg.add(p); pg.rotation.y = Math.PI / 2; vPistol.add(pg);
+  vPistol = new THREE.Group(); const p = MOD.pistol.scene.clone(true); box3.setFromObject(p); const sz = box3.getSize(new THREE.Vector3()); p.scale.setScalar(.19 / Math.max(sz.x, sz.z)); box3.setFromObject(p); p.position.sub(box3.getCenter(new THREE.Vector3())); const pg = new THREE.Group(); pg.add(p); pg.rotation.y = .3; vPistol.add(pg); // muzzle points -z; turned a little to show the slide's flank
   vFlash = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd090, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); vFlash.scale.set(.2, .2, .2); vFlash.position.set(0, .03, -.16); vPistol.add(vFlash);
   vPistol.position.set(.16, -.15, -.32); vCam.add(vPistol);
-  vKnife = itemMesh('knife'); vCam.add(vKnife);
+  vKnife = new THREE.Group(); const kn = itemMesh('knife'); kn.rotation.set(0, .95, -.35); vKnife.add(kn); vCam.add(vKnife); // held with the blade's flat showing
 }
 
 // ===================================================================== GAME STATE
@@ -903,43 +897,42 @@ function hitCrawler(c, d){ c.hp -= d; c.stag = .4; SFX.gurgle(.4, panOf(c.x, c.y
 function reload(){ if (player.weapon !== 'pistol' || !inv.ammo || player.mag >= 10 || player.reload > 0) return; player.reload = 1.4; SFX.reload(); }
 function useTincture(){ if (!inv.tincture || player.hp >= 100) return; inv.tincture--; if (!inv.tincture) delete inv.tincture; player.hp = Math.min(100, player.hp + 55); SFX.pick(); say('Bitter. Burns going down. Your hands stop shaking.', 3); }
 function activateSeep(){ for (const c of crawlers) if (c.seep && !(flags.killed || []).includes(c.id)){ c.active = true; c.g.visible = true; } }
-function resetCrawlerForm(c){ c.risen = false; c.rise = -1; c.body.visible = true; c.body.scale.set(1, 1, 1); c.body.position.set(0, 0, 0); c.body.children.forEach(o => o.visible = true); for (const l of c.legs) l.hip.scale.setScalar(1);
-  c.man.root.visible = false; c.man.silt.uRise.value = 1.1; playClip(c.man, 'idle', 0); c.g.scale.set(1, 1, 1); }
+function resetCrawlerForm(c){ c.risen = false; c.rise = -1; c.crawl.visible = true; c.crawl.scale.set(1, 1, 1); c.crawl.position.set(0, 0, 0);
+  c.riseG.visible = false; c.u.uRise.value = 1.2; c.u.uLean.value = 0; c.puddle.visible = false; c.puddle.material.opacity = 1; c.puddle.scale.setScalar(1); c.g.scale.set(1, 1, 1); }
 function updateCrawlers(dt){
   for (const c of crawlers){ if (!c.active){ c.g.visible = false; continue; }
-    const M = c.man; M.silt.uT.value += dt;
-    if (c.dead === 1){ c.dt -= dt;
-      if (c.risen || c.rise >= 0){ M.silt.uRise.value = Math.max(-.06, c.dt * 1.15); M.mixer.update(dt * .4); const k = 1 - c.dt; c.body.scale.set(1.5 + k * .9, .1 + k * .05, 1.5 + k * .9); }
-      else c.g.scale.set(1 + (1 - c.dt) * .5, Math.max(.05, c.dt), 1 + (1 - c.dt) * .5);
+    const U = c.u, R = c.riseG; U.uT.value += dt;
+    if (c.dead === 1){ c.dt -= dt; const k = 1 - Math.max(0, c.dt);
+      if (c.risen || c.rise >= 0){ U.uRise.value = c.dt * 1.25 - .06; U.uLean.value *= .95; c.ri.position.y = c.riY - k * .25; c.crawl.visible = false; }
+      else { c.crawl.scale.set(1 + k * .4, Math.max(.03, 1 - k), 1 + k * .4); c.mixer.update(dt * .3); }
+      c.puddle.visible = true; c.puddle.scale.setScalar(.6 + k * 1.1); c.puddle.material.opacity = 1 - Math.max(0, k - .6) * 2.2;
       if (c.dt <= 0){ c.dead = 2; c.g.visible = false; } continue; }
     if (c.dead) continue;
     c.cool -= dt; c.stag -= dt; const d = Math.hypot(player.x - c.x, player.y - c.y); let mv = 0;
     const sees = d < 5.5 && los(c.x, c.y, player.x, player.y);
     if (sees && !c.aware){ c.aware = 1; SFX.gurgle(.5, panOf(c.x, c.y)); }
-    // a blob that has noticed you and come close pulls itself up into a person
-    if (c.aware && !c.risen && c.rise < 0 && d < 4.2){ c.rise = 0; SFX.arise(panOf(c.x, c.y)); M.root.visible = true; M.silt.uRise.value = -.06; playClip(M, 'crouch', 0); M.mixer.update(1); }
-    if (c.rise >= 0 && !c.risen){ c.rise += dt / 2.2; const r = Math.min(1, c.rise);
-      M.silt.uRise.value = -.06 + Math.min(1, r * 1.25) * 1.18; if (r > .55 && M.cur === 'crouch') playClip(M, 'idle', .9);
-      const k = Math.min(1, r * 1.4); c.body.scale.set(1 + k * .5, 1 - k * .88, 1 + k * .5); c.body.children.forEach((o, i) => { if (i > 0 && !o.isGroup) o.visible = k < .4; }); for (const l of c.legs) l.hip.scale.setScalar(Math.max(.01, 1 - k * 1.2));
+    // once it has noticed you and closed in, it sinks into a puddle and draws itself up out of it
+    if (c.aware && !c.risen && c.rise < 0 && d < 4.2){ c.rise = 0; SFX.arise(panOf(c.x, c.y)); R.visible = true; U.uRise.value = -.06; c.puddle.visible = true; c.puddle.scale.setScalar(.3); }
+    if (c.rise >= 0 && !c.risen){ c.rise += dt / 2.4; const r = Math.min(1, c.rise), k = Math.min(1, r * 1.7);
+      c.crawl.scale.set(1 + k * .35, Math.max(.02, 1 - k), 1 + k * .35); c.crawl.visible = k < 1; c.mixer.update(dt * (1 - k));
+      c.puddle.scale.setScalar(.3 + Math.min(1, r * 2) * .8); U.uRise.value = -.06 + clamp((r - .18) / .82, 0, 1) * 1.26; U.uLean.value = .14 * (1 - r);
       if (r >= 1){ c.risen = true; c.hp = Math.max(c.hp, 4); }
       c.a = Math.atan2(player.y - c.y, player.x - c.x);
     } else if (sees){
-      const reach = c.risen ? .62 : .48, spd = c.risen ? .6 : .62;
+      const reach = c.risen ? .64 : .48, spd = c.risen ? .58 : .62;
       if (d > reach - .06 && c.stag <= 0){ const st = spd * dt; const ox = c.x, oy = c.y; moveEnt(c, (player.x - c.x) / d * st, (player.y - c.y) / d * st, .2); mv = Math.hypot(c.x - ox, c.y - oy) / dt; }
-      else if (d <= reach && c.cool <= 0){ hurtPlayer(c.risen ? 16 : 14); c.cool = 1.5; c.lunge = .35; if (c.risen) SFX.gurgle(.6, panOf(c.x, c.y)); }
+      else if (d <= reach && c.cool <= 0){ hurtPlayer(c.risen ? 16 : 14); c.cool = 1.5; c.lunge = .45; SFX.gurgle(.6, panOf(c.x, c.y)); }
       c.a = Math.atan2(player.y - c.y, player.x - c.x);
     } else if (Math.random() < dt * .1) SFX.gurgle(clamp(.25 - d / 25, 0, .2), panOf(c.x, c.y));
-    c.ph += dt * (mv ? 9 : 2); c.lunge = Math.max(0, (c.lunge || 0) - dt);
-    c.g.position.set(c.x * TS, 0, c.y * TS); c.g.rotation.y = lerpAng(c.g.rotation.y, Math.PI / 2 - c.a, dt * 6);
-    if (c.risen){ // shambling silt-man, dragging its puddle along
-      const ms = mv * TS; if (ms > .1) playClip(M, 'shamble', .4, clamp(ms / CLIP_SPEED.shamble, .5, 1.8)); else playClip(M, 'idle', .5);
-      M.mixer.update(dt); const reachA = -1.25 - c.lunge * 1.6 + Math.sin(c.ph * .35) * .12;
-      boneAdd(M, 'Bip01_R_UpperArm', 'z', reachA); boneAdd(M, 'Bip01_L_UpperArm', 'z', reachA + .15); boneAdd(M, 'Bip01_Head', 'x', Math.sin(c.ph * .2) * .25);
-      M.root.position.z = c.lunge * .5; c.body.scale.set(1.5 + Math.sin(c.ph * .5) * .08, .12, 1.5 + Math.cos(c.ph * .4) * .08);
-    } else if (c.rise >= 0){ M.mixer.update(dt); }
-    else {
-      c.body.scale.set(1 + Math.sin(c.ph * .5) * .06, 1 - Math.sin(c.ph * .5) * .08, 1 + c.lunge * 1.2); c.body.position.z = c.lunge * .4;
-      for (const l of c.legs) l.hip.rotation.x = (l.k - 1) * .4 + Math.sin(c.ph + l.k * 2 + (l.side > 0 ? Math.PI : 0)) * .5;
+    c.ph += dt * (mv ? 6 : 1.5); c.lunge = Math.max(0, (c.lunge || 0) - dt);
+    c.g.position.set(c.x * TS, 0, c.y * TS); c.g.rotation.y = lerpAng(c.g.rotation.y, Math.PI / 2 - c.a, dt * 5);
+    const L = Math.sin(Math.min(1, c.lunge / .45) * Math.PI); // 0 -> 1 -> 0 over a lunge
+    if (c.risen){ // slides on its puddle, swaying, and pitches forward to grab
+      U.uLean.value = .05 + Math.sin(c.ph * .4) * .02 + L * .32; U.uSway.value = Math.sin(c.ph * .27) * .05;
+      c.ri.position.y = c.riY + Math.sin(c.ph * .9) * .025; c.ri.position.z = L * .25;
+      c.puddle.scale.setScalar(1.05 + Math.sin(c.ph * .5) * .06);
+    } else if (c.rise < 0){ // crawling: the walk cycle runs at the pace it moves, and barely twitches when still
+      c.walk.timeScale = mv ? clamp(mv * TS / .55, .5, 2) : .12; c.mixer.update(dt); c.crawl.position.z = L * .35;
     }
   }
 }
@@ -1262,7 +1255,7 @@ function frame(now){
 // ===================================================================== BOOT
 (async () => {
   try { await loadAll(); } catch (e) { $('load').textContent = 'Failed to load assets: ' + e.message; console.error(e); return; }
-  isolatePistol(MOD.service_pistol.scene); for (const c of MOD.abel.animations) CLIP[c.name] = c;
+  for (const c of MOD.abel.animations) CLIP[c.name] = c;
   buildWorld(); buildTrees(); buildProps(); buildStalker(); buildViewmodel();
   for (const m of mk('z')){ const c = makeCrawler(); Object.assign(c, { id: 5000 + m.x * 100 + m.y, hx: m.x + .5, hy: m.y + .5, ph: R() * 6, a: 0, seep: false }); crawlers.push(c); }
   [[15, 10], [25, 15], [19, 9]].forEach(([x, y], i) => { const c = makeCrawler(); Object.assign(c, { id: 6000 + i, hx: x + .5, hy: y + .5, ph: i, a: 0, seep: true }); crawlers.push(c); });
