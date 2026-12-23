@@ -2,14 +2,15 @@
 
 A first-person survival horror game that runs in the browser. Explore a rotting bayou farmhouse by flashlight, solve key, fuse and combination-lock puzzles, and evade Abel Grell, a stalker who can't be killed, to rescue your brother Eli.
 
-![A crawler sinking into its puddle as the risen form draws up behind it, and the risen form close up](screenshots/monsters.png)
+![A risen crawler limping down the hall, and Abel up close](screenshots/monsters.png)
 
 The game is built with [three.js](https://threejs.org/) and has the following graphics features:
 - physically based materials
 - real-time shadows from your flashlight and the moon
 - bloom, film grain and fog
-- Abel, a drowned farmer the river gave back: gaunt, grey and dripping silt, he drags a rusted spade, breaks into a run when he sees you, and brings it down two-handed over his head
-- silt-born crawlers: many-limbed, toothed things that skitter along the floor, then sink into a black puddle and draw themselves up out of it as tall, dripping figures that lurch at you
+- Abel, a drowned farmer the river gave back: torn-jawed, with roots grown through his ribs and pinpoint eyes in the dark, he drags a rusted spade, breaks into a run when he sees you, and brings it down two-handed over his head
+- silt-born crawlers: many-limbed, toothed things that scuttle limb over limb, then sink into a black puddle and climb out of it as tall drowned figures that limp, stumble and claw their way toward you
+- three weapons: a pocket knife, a pistol (in the shed, before the house) and a double-barrel shotgun (somewhere inside)
 
 Other features:
 - an adaptive score that builds as enemies close in: a low string cluster, a dissonant tremolo and a quickening pulse
@@ -29,7 +30,7 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 
 **Phones and tablets:** touch controls switch on automatically. Hold the device sideways, drag with your left thumb to move (push past the ring to run) and swipe with your right thumb to look. On-screen buttons handle attack, use, flashlight, reload, weapon swap, healing, quick turn, the bag and pause. Starting a game goes full screen where the browser allows it, and the default render resolution is lower to keep the frame rate up. Add `?touch=1` or `?touch=0` to the URL to force touch controls on or off.
 
-**Controls:** WASD move · Mouse look · Shift run · Q quick turn · E interact · F flashlight · Click attack/fire · R reload · 1/2 knife/pistol · H tincture · Tab inventory · Esc pause
+**Controls:** WASD move · Mouse look · Shift run · Q quick turn · E interact · F flashlight · Click attack/fire · R reload · 1/2/3 knife/pistol/shotgun · H tincture · Tab inventory · Esc pause
 
 `classic.html` is the original lightweight 2.5D raycaster version of the same game. `reference/` holds screenshots taken from the gameplay video that inspired it.
 
@@ -46,7 +47,7 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 ## Credits
 
 - **Textures and props:** [Poly Haven](https://polyhaven.com/) (CC0). The props include furniture, barrels, crates, lamps, trees, the rat, the bolt cutters, the rowboat shed shutter and the car.
-- **Abel, the crawlers, knife and pistol:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) (see `concept/`). Abel's and the crawler's skeletons and animations were made with Tripo.
+- **Abel, the crawlers and the weapons:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) and, for the shotgun, [ElevenLabs](https://elevenlabs.io/) (see `concept/`). Abel's and the risen crawler's skeletons and base animations were made with Tripo; the crawling gait and the grasping, stumbling and head movement are code.
 - **Eli and his animations:** [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars and motion-capture clips (MIT, see `assets/models/LICENSE-rocketbox.md`). They were converted to glTF for this game.
 - **Engine:** [three.js](https://threejs.org/) (MIT, see `lib/LICENSE-three.txt`).
 - Story, map, puzzles, sound and code are original to this project.

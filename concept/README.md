@@ -4,7 +4,9 @@ Reference art for the next visual pass, generated with Runway (GPT Image 2.5, te
 
 | File | Subject |
 |---|---|
-| `stalker-abel.jpg` | Abel Grell, drowned and returned: gaunt, waterlogged grey skin, milky eyes, silt from the mouth, rotted overalls, a chain on one arm (A-pose for rigging) |
+| `stalker-abel.jpg` | Abel Grell, drowned and remade by the river: torn-open jaw, burning pinpoint eyes, cypress roots through the ribs, overlong clawed hands (A-pose for rigging) |
+| `crawler-risen-walking.jpg` | The risen silt-born with legs, in an A-pose for rigging: this is the version used in the game |
+| `shotgun.jpg` | The Grells' double-barrel shotgun, generated with ElevenLabs |
 | `crawler-crawling.jpg` | The silt-born crawler in its low form: finger-like limbs, faces pressing out of the sludge, a vertical toothed mouth |
 | `crawler-risen.jpg` | The silt-born rising out of its puddle into a gaunt, drowned human shape, reaching for the player |
 | `pocket-knife.jpg` | The starting weapon: a worn folding knife with a stag-bone handle and brass bolsters |
