@@ -55,8 +55,16 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
 .files div:hover{color:#fff}
 #mapc{margin:auto}
 #note{background:rgba(0,0,0,.8)}
-.paper{width:min(560px,90vw);max-height:80vh;overflow:auto;background:#cfc3a5;color:#2a2118;padding:34px 40px;box-shadow:0 0 60px #000;font-family:"Courier New",monospace;font-size:15px;line-height:1.65;white-space:pre-wrap;background-image:radial-gradient(ellipse at 30% 20%,rgba(120,80,30,.25),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(60,30,10,.35),transparent 50%)}
-.paper h2{font-family:Georgia,serif;margin:0 0 14px;font-size:20px;white-space:normal}
+.sheet{max-height:94vh;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:10px 26px 44px;box-sizing:border-box;scrollbar-width:none}.sheet::-webkit-scrollbar{display:none}
+#noteT{color:#a89f8c;font-style:italic;font-size:16px;margin:4px 0 12px;text-align:center;letter-spacing:.03em}
+.paper canvas{display:block;width:auto;height:auto;max-width:min(640px,88vw);max-height:84vh;transform:rotate(-1.1deg);filter:drop-shadow(0 2px 1px rgba(0,0,0,.6)) drop-shadow(0 18px 34px #000);animation:unfold .45s ease-out}
+@keyframes unfold{from{opacity:0;transform:rotate(-4deg) translateY(26px) scale(.96)}}
+body.touch .paper canvas{max-height:none;width:min(560px,74vw)}
+#boss{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:min(520px,56vw);text-align:center;opacity:0;transition:opacity .8s}#boss.on{opacity:1}
+#boss span{font-size:15px;letter-spacing:.42em;margin-left:.42em;color:#b9ab92;text-shadow:0 0 6px #000}#boss div{height:7px;margin-top:7px;background:rgba(10,8,6,.75);border:1px solid #4a3a2c}#boss i{display:block;height:100%;width:100%;background:linear-gradient(#8a2a20,#4a0f0a);transition:width .18s}
+.bar{position:fixed;left:0;right:0;height:0;background:#000;z-index:1;transition:height .7s}#barT{top:0}#barB{bottom:0}body.cine .bar{height:9.5vh}
+#skip{display:none;position:fixed;right:2.4%;bottom:2.4vh;z-index:6;color:#8a8273;font-size:13px;letter-spacing:.12em;cursor:pointer;background:none;border:0;font-family:inherit}body.cine #skip{display:block}
+body.cine #hud>*:not(#subs){display:none!important}body.cine #subs{bottom:11.5vh}body.cine.touch #subs{top:auto;bottom:12vh}
 .hint{position:fixed;bottom:22px;width:100%;text-align:center;color:#8a8273;font-size:13px}
 #keypad{background:rgba(0,0,0,.8);flex-direction:column}
 .dials{display:flex;gap:18px;margin:20px}
@@ -140,7 +148,7 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
 <body>
 <canvas id="gl"></canvas>
 <div id="hud">
-  <div id="cross"></div><div id="prompt"></div><div id="subs"></div>
+  <div id="cross"></div><div id="prompt"></div><div id="subs"></div><div id="boss"><span>ABEL, THE MIRE'S OWN</span><div><i></i></div></div>
   <div id="obj"><small>OBJECTIVE</small><span></span></div>
   <div id="ammo"></div><div id="lightoff"></div>
   <div id="radarL">PROXIMITY</div><canvas id="radar" width="380" height="380"></canvas>
@@ -173,7 +181,8 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
   <div class="obj2" id="invObj"></div>
 </div><div class="hint"><kbd>Tab</kbd> close</div><button class="btn closeb" id="invClose">CLOSE</button></div>
 
-<div id="note" class="ov"><div class="paper" id="noteText"></div><div class="hint"><kbd>E</kbd> / <kbd>Esc</kbd> close</div><button class="btn closeb" id="noteClose">CLOSE</button></div>
+<div class="bar" id="barT"></div><div class="bar" id="barB"></div><button id="skip">SKIP ▸</button>
+<div id="note" class="ov"><div class="sheet"><div id="noteT"></div><div class="paper" id="noteText"></div></div><div class="hint"><kbd>E</kbd> / <kbd>Esc</kbd> close</div><button class="btn closeb" id="noteClose">CLOSE</button></div>
 
 <div id="keypad" class="ov">
   <div style="letter-spacing:.2em">A rusted three-dial combination lock.</div>
@@ -200,6 +209,7 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
   <div class="opt">Render quality <input id="qual" type="range" min="0.5" max="1.5" step="0.25" value="1"> <span id="qualv"></span></div>
   <div class="opt"><span id="sensL">Mouse sensitivity</span> <input id="sens" type="range" min="0.5" max="2" step="0.1" value="1"></div>
   <div class="opt"><label><input id="shad" type="checkbox" checked> Flashlight shadows</label></div>
+  <div class="opt"><label><input id="voc" type="checkbox" checked> Voices &amp; narration</label></div>
   <button class="btn" id="bResume">RESUME</button>
   <button class="btn" id="bQuit">QUIT TO TITLE</button>
   </div>
