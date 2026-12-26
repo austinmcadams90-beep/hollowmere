@@ -11,3 +11,9 @@ Reference art for the next visual pass, generated with Runway (GPT Image 2.5, te
 | `crawler-risen.jpg` | The silt-born rising out of its puddle into a gaunt, drowned human shape, reaching for the player |
 | `pocket-knife.jpg` | The starting weapon: a worn folding knife with a stag-bone handle and brass bolsters |
 | `service-pistol.jpg` | The pistol: a worn blued-steel semi-automatic with walnut grips, its magazine and rounds |
+| `marsh-hound.jpg` | The hounds that lie under the water in the Mire |
+| `guest.jpg` | A Guest: sack-headed, seated upstairs, still only while you look at it |
+| `chorister.jpg` | One of the drowned choir. It has no eyes, and it listens |
+| `grace.jpg` | Grace Grell |
+| `harpoon-gun.jpg` | Tolliver's harpoon gun |
+| `flare-gun.jpg` | The flare pistol from the vestry |

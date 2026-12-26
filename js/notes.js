@@ -1,5 +1,5 @@
 // Paints each note as a worn physical object: torn edges, folds, stains and handwriting, all drawn on a canvas.
-const FONTS = { eli: 'Reenie Beanie', mae: 'Homemade Apple', grace: 'Schoolbell', abel: 'Covered By Your Grace' };
+const FONTS = { eli: 'Reenie Beanie', mae: 'Homemade Apple', grace: 'Schoolbell', abel: 'Covered By Your Grace', toll: 'Covered By Your Grace', print: 'Georgia', pastor: 'Georgia' };
 export async function loadNoteFonts(){
   const files = { eli: 'reenie-beanie', mae: 'homemade-apple', grace: 'schoolbell', abel: 'covered-by-your-grace' };
   await Promise.all(Object.keys(files).map(async k => { try { const f = new FontFace(FONTS[k], 'url(assets/fonts/' + files[k] + '.woff2)'); await f.load(); document.fonts.add(f); } catch (e) {} })); // falls back to cursive
@@ -10,6 +10,12 @@ const STYLE = {
   u: { who: 'grace', w: 980, h: 1190, base: [190, 158, 112], ink: '#7a1d18', size: 50, lead: 64, fibre: 1, folds: [.52], vfold: 0, stains: 3, tear: 22, corner: [0, 0, 1, 1], seed: 37, crayon: 1 },
   v: { who: 'abel', w: 1000, h: 960, base: [142, 116, 78], ink: '#2a0705', size: 62, lead: 76, burlap: 1, folds: [], vfold: 0, stains: 6, tear: 26, corner: [1, 1, 0, 1], seed: 51, drips: 1 },
   w: { who: 'mae', w: 880, h: 960, base: [188, 176, 142], ink: '#23201c', size: 32, lead: 58, grid: 1, folds: [.5], vfold: .5, stains: 3, grease: 7, nail: [.48, .05], tear: 15, corner: [1, 0, 1, 0], seed: 67 },
+  c: { who: 'mae', w: 820, h: 900, base: [208, 194, 156], ink: '#2b1c12', size: 32, lead: 58, folds: [.5], vfold: .5, stains: 3, tear: 13, corner: [0, 0, 1, 0], seed: 101 },
+  d: { who: 'mae', w: 920, h: 1200, base: [204, 188, 150], ink: '#28241f', size: 31, lead: 56, rules: '#94a2b4', margin: 1, folds: [], vfold: 0, stains: 4, wet: 1, tear: 20, corner: [1, 0, 0, 0], seed: 113 },
+  e: { who: 'print', w: 760, h: 1080, base: [196, 178, 132], ink: '#1c1a16', size: 32, lead: 44, folds: [.5], vfold: 0, stains: 4, tear: 9, corner: [0, 1, 0, 0], seed: 127 },
+  t: { who: 'toll', w: 900, h: 1080, base: [178, 164, 128], ink: '#1d2a30', size: 46, lead: 54, grid: 1, folds: [1 / 3, 2 / 3], vfold: 0, stains: 6, wet: 1, grease: 5, tear: 18, corner: [0, 1, 1, 0], seed: 139 },
+  p: { who: 'pastor', w: 880, h: 1100, base: [200, 186, 146], ink: '#231612', size: 32, lead: 47, rules: '#a08a6a', margin: 1, folds: [], vfold: 0, stains: 5, wet: 1, tear: 24, corner: [1, 0, 0, 1], seed: 151 },
+  k: { who: 'mae', w: 880, h: 1100, base: [212, 202, 170], ink: '#3a120e', size: 32, lead: 57, folds: [.5], vfold: 0, stains: 5, wet: 1, tear: 16, corner: [0, 0, 1, 1], seed: 163 },
   n: { who: 'mae', w: 880, h: 1060, base: [216, 207, 176], ink: '#28303c', size: 33, lead: 60, rules: '#94a2b4', margin: 1, spiral: 1, folds: [.46], vfold: 0, stains: 4, wet: 1, tear: 12, corner: [0, 1, 1, 0], seed: 83 },
 };
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
