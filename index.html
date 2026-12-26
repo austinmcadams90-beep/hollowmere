@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hollowmere</title>
-<meta name="claude:search" content="A first-person 3D survival horror game in the browser. Explore a rotting bayou farmhouse at night by flashlight, solve key, fuse and combination-lock puzzles, and evade an unkillable stalker and silt creatures to rescue your brother. Real-time shadows, fog and photo-scanned textures in a Southern Gothic horror style.">
+<meta name="claude:search" content="A first-person 3D survival horror game in the browser. Explore a rotting bayou farmhouse, a drowned swamp and the crypt under a flooded chapel at night by flashlight, solve key, fuse and combination-lock puzzles, and evade an unkillable stalker and silt creatures to rescue your brother. Real-time shadows, fog and photo-scanned textures in a Southern Gothic horror style.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
@@ -40,11 +40,11 @@ kbd{border:1px solid #555;border-radius:3px;padding:0 5px;font-family:monospace;
 .tab{padding:10px 26px;cursor:pointer;letter-spacing:.2em;color:#8a8273}
 .tab.on{color:#e8dcc4;background:#1c1512;border-bottom:2px solid #8a2a20}
 .body{flex:1;display:flex;min-height:0}
-.grid{display:grid;grid-template-columns:repeat(4,116px);grid-auto-rows:116px;gap:8px;padding:20px;align-content:start}
+.grid{display:grid;grid-template-columns:repeat(4,116px);grid-auto-rows:116px;gap:8px;padding:20px;align-content:start;overflow:auto}
 .slot{border:1px solid #2c2620;background:#0b0908;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;cursor:pointer;position:relative;text-align:center}
 .slot:hover,.slot.sel{border-color:#8a2a20;background:#1a100c}
 .slot img{width:84px;height:84px}
-.slot .cnt{position:absolute;right:6px;bottom:4px;font-family:monospace;color:#e8dcc4}
+.slot .cnt{position:absolute;right:6px;top:4px;font-family:monospace;color:#e8dcc4}
 .desc{flex:1;padding:24px;border-left:1px solid #2c2620;line-height:1.6;overflow:auto}
 .desc h3{margin:0 0 10px;letter-spacing:.15em;font-weight:normal;color:#e8dcc4}
 .desc img{width:220px;height:220px;display:block;margin:0 auto 10px}
@@ -72,6 +72,8 @@ body.cine #hud>*:not(#subs){display:none!important}body.cine #subs{bottom:11.5vh
 .dial .d{width:70px;height:90px;border:2px solid #6b5a2c;background:linear-gradient(#2b2416,#5c4a22 50%,#2b2416);font:bold 52px monospace;color:#e9d9a0;display:flex;align-items:center;justify-content:center}
 .dial .d.cur{box-shadow:0 0 0 2px #c43a2c}
 .dial button{background:#1a1511;border:1px solid #4a423a;color:#d6cfbf;width:70px;height:36px;cursor:pointer;font-size:18px}
+#clockp{background:rgba(0,0,0,.8);flex-direction:column;gap:14px}#clockc{width:min(46vh,340px);height:min(46vh,340px);filter:drop-shadow(0 10px 30px #000)}#clockp .btn{min-width:180px}
+#wbar{display:none;position:absolute;left:50%;top:56%;width:200px;height:6px;margin-left:-100px;background:rgba(10,8,6,.75);border:1px solid #4a3a2c}#wbar i{display:block;height:100%;background:#8a2a20}
 #dead,#endo,#pause{background:rgba(0,0,0,.82);flex-direction:column;text-align:center}
 #dead h2{font-size:64px;color:#8a1a12;letter-spacing:.3em;font-weight:normal;margin:0 0 30px}
 #endo h2{font-size:44px;letter-spacing:.3em;font-weight:normal;margin:0 0 10px}
@@ -150,7 +152,7 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
 <div id="hud">
   <div id="cross"></div><div id="prompt"></div><div id="subs"></div><div id="boss"><span>ABEL, THE MIRE'S OWN</span><div><i></i></div></div>
   <div id="obj"><small>OBJECTIVE</small><span></span></div>
-  <div id="ammo"></div><div id="lightoff"></div>
+  <div id="wbar"><i></i></div><div id="ammo"></div><div id="lightoff"></div>
   <div id="radarL">PROXIMITY</div><canvas id="radar" width="380" height="380"></canvas>
 </div>
 
@@ -162,7 +164,7 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
   <button class="btn" id="bCont" disabled>CONTINUE</button>
   <div class="ctl">
     <kbd>W A S D</kbd> move &nbsp; <kbd>Mouse</kbd> look &nbsp; <kbd>Shift</kbd> run (noisy) &nbsp; <kbd>Q</kbd> quick turn<br>
-    <kbd>E</kbd> interact &nbsp; <kbd>F</kbd> flashlight &nbsp; <kbd>Click</kbd> attack / fire &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> knife / pistol / shotgun<br>
+    <kbd>E</kbd> interact &nbsp; <kbd>F</kbd> flashlight &nbsp; <kbd>Click</kbd> attack / fire &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>1</kbd>–<kbd>5</kbd> weapons<br>
     <kbd>H</kbd> use tincture &nbsp; <kbd>Tab</kbd> inventory, files &amp; map &nbsp; <kbd>Esc</kbd> pause &amp; graphics settings<br>
     No mouse lock? Turn with <kbd>←</kbd> <kbd>→</kbd> or right-drag. &nbsp; Headphones recommended.<br>
     <a href="classic.html">Play the original 2.5D version</a>
@@ -196,6 +198,8 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
   <div class="tb" id="tLight">LIGHT</div><div class="tb" id="tHeal">HEAL</div><div class="tb" id="tTurn">TURN</div>
   <div class="tb" id="tBag">BAG</div><div class="tb" id="tPause">II</div></div>
 <div id="rotate"><div>📱</div>TURN YOUR DEVICE SIDEWAYS</div>
+
+<div id="clockp" class="ov"><canvas id="clockc" width="360" height="360"></canvas><div><button class="btn" id="ckH">HOUR</button><button class="btn" id="ckM">QUARTER</button></div><div><button class="btn" id="ckSet">LET GO OF THE HANDS</button><button class="btn" id="ckBack">BACK</button></div><div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> hour &nbsp; <kbd>←</kbd> <kbd>→</kbd> quarter &nbsp; <kbd>Enter</kbd> set &nbsp; <kbd>Esc</kbd> back</div></div>
 
 <div id="dead" class="ov"><h2>YOU DIED</h2>
   <button class="btn" id="bLoad">RETURN TO LAST LANTERN</button>

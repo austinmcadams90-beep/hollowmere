@@ -1,6 +1,8 @@
 # Hollowmere
 
-A first-person survival horror game that runs in the browser. Explore a rotting bayou farmhouse by flashlight, solve key, fuse and combination-lock puzzles, and evade Abel Grell, a stalker who can't be killed, to rescue your brother Eli.
+A first-person survival horror game that runs in the browser. Explore a rotting bayou farmhouse by flashlight, solve key, fuse and combination-lock puzzles, and evade Abel Grell, a stalker who can't be killed, to rescue your brother Eli. The trail leads through the house, its locked upper floor, the Mire, a chapel and the crypt under it, then back again. A first playthrough is meant to take about 25 to 30 minutes.
+
+![A chorister in the chapel, and a marsh hound mid-leap](screenshots/longer-night.jpg)
 
 ![A risen crawler limping down the hall, and Abel up close](screenshots/monsters.png)
 
@@ -12,7 +14,10 @@ The game is built with [three.js](https://threejs.org/) and has the following gr
 - In the boathouse the Mire finishes what it started: Abel is torn into something else in front of you, the exits root over, and you have to kill it. Sidestep the charge and let him hit the wall.
 - Every note, thought and line is voiced, and each note is its own tattered sheet in its writer's hand. Voices can be turned off in the pause menu.
 - silt-born crawlers: many-limbed, toothed things that scuttle limb over limb, then sink into a black puddle and climb out of it as tall drowned figures that limp, stumble and claw their way toward you
-- three weapons: a pocket knife, a pistol (in the shed, before the house) and a double-barrel shotgun (somewhere inside)
+- marsh hounds that lie under the water and circle before they jump, Guests that only move while you aren't looking, a blind choir that hunts by sound, and whatever is growing under the chapel
+- five weapons: a pocket knife, a pistol (in the shed, before the house), a double-barrel shotgun (somewhere inside), a near-silent harpoon gun and a flare gun that sets things alight
+- your own gloved hands on the flashlight and every weapon
+- story cutscenes that follow Grace Grell and what her father did to bring her back
 
 Other features:
 - an adaptive score that builds as enemies close in: a low string cluster, a dissonant tremolo and a quickening pulse
@@ -32,7 +37,7 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 
 **Phones and tablets:** touch controls switch on automatically. Hold the device sideways, drag with your left thumb to move (push past the ring to run) and swipe with your right thumb to look. On-screen buttons handle attack, use, flashlight, reload, weapon swap, healing, quick turn, the bag and pause. Starting a game goes full screen where the browser allows it, and the default render resolution is lower to keep the frame rate up. Add `?touch=1` or `?touch=0` to the URL to force touch controls on or off.
 
-**Controls:** WASD move · Mouse look · Shift run · Q quick turn · E interact · F flashlight · Click attack/fire · R reload · 1/2/3 knife/pistol/shotgun · H tincture · Tab inventory · Esc pause
+**Controls:** WASD move · Mouse look · Shift run · Q quick turn · E interact · F flashlight · Click attack/fire · R reload · 1–5 knife/pistol/shotgun/harpoon/flare · H tincture · Tab inventory · Esc pause
 
 `classic.html` is the original lightweight 2.5D raycaster version of the same game. `reference/` holds screenshots taken from the gameplay video that inspired it.
 
@@ -41,7 +46,12 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 | Path | Contents |
 |---|---|
 | `index.html` | UI shell and HUD |
-| `js/game.js` | the whole game: world building, AI, puzzles, audio (procedural Web Audio), save/load |
+| `js/game.js` | the core: world building, Abel and the crawlers, puzzles, audio (procedural Web Audio), save/load |
+| `js/map.js` | the tile map, areas and stairs |
+| `js/detail.js` | set dressing for every area |
+| `js/foes.js` | hounds, Guests, the choir and the Heart |
+| `js/hands.js` | first-person hands and weapon poses |
+| `js/tale.js` | story: cutscenes, objectives, item placement and Grace |
 | `js/notes.js` | paints the notes: paper, handwriting, stains and tears |
 | `js/lake.js` | the closing scene on the lake |
 | `tools/make_audio.py` | regenerates the narration and recorded effects (needs an ElevenLabs key) |
@@ -52,8 +62,9 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 ## Credits
 
 - **Textures and props:** [Poly Haven](https://polyhaven.com/) (CC0). The props include furniture, barrels, crates, lamps, trees, the rat, the bolt cutters, the rowboat shed shutter and the car.
-- **Abel, the crawlers and the weapons:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) and, for the shotgun, [ElevenLabs](https://elevenlabs.io/) (see `concept/`). Abel's and the risen crawler's skeletons and base animations were made with Tripo; the crawling gait and the grasping, stumbling and head movement are code.
+- **Abel, the crawlers, the hounds, the Guests, the choir, Grace and the weapons:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) and, for the shotgun, [ElevenLabs](https://elevenlabs.io/) (see `concept/`). Abel's and the risen crawler's skeletons and base animations were made with Tripo; the crawling gait and the grasping, stumbling and head movement are code.
 - **Eli and his animations:** [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars and motion-capture clips (MIT, see `assets/models/LICENSE-rocketbox.md`). They were converted to glTF for this game.
+- **First-person hand:** the generic hand from [webxr-input-profiles](https://github.com/immersive-web/webxr-input-profiles) (see `assets/models/LICENSE-webxr-hand.md`), re-rigged and retextured for this game.
 - **Engine:** [three.js](https://threejs.org/) (MIT, see `lib/LICENSE-three.txt`).
 - **Narration, gunshots and creature sounds:** generated with [ElevenLabs](https://elevenlabs.io/).
 - **Handwriting:** Reenie Beanie, Homemade Apple, Schoolbell and Covered By Your Grace (licences in `assets/fonts/`).

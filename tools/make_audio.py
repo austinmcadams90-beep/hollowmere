@@ -14,6 +14,8 @@ CAST = {
   'mae':   ('XrExE9yKIg1WjnnlVkGX', '[weary older woman, soft Southern drawl]', pitch(.96) + ',' + LOUD),
   'grace': ('cgSgspJ2msm6clMCkdW9', '[little girl, sing-song, Southern accent]', pitch(1.12) + ',' + LOUD),
   'abel':  ('N2lVS1w4EtoT3dr4eOWO', '[low gravelly menace, slow deep Southern drawl]', pitch(.88) + ',bass=g=4:f=120,aecho=.8:.5:38|61:.16|.1,' + LOUD),
+  'toll':  ('pqHfZKP75CvOlQylNhV4', '[old bayou fisherman, hoarse, Louisiana accent]', LOUD),
+  'pastor': ('JBFqnCBsd6RMkjVDRZzb', '[elderly preacher, hushed, ashamed]', LOUD),
   'beast': ('N2lVS1w4EtoT3dr4eOWO', '[monstrous guttural growl, enraged, Southern drawl]', None),
 }
 BEAST = f"[0:a]asplit=3[a][b][c];[a]{pitch(.74)}[a1];[b]{pitch(.52)},lowpass=f=900,volume=1.3[b1];[c]{pitch(.8)},vibrato=f=27:d=.35,highpass=f=300,volume=.5[c1];[a1][b1][c1]amix=inputs=3:normalize=0,asoftclip=type=tanh,aecho=.8:.6:55|97:.22|.14,{LOUD}[o]"
@@ -41,6 +43,21 @@ T('t_cellar', 'The cellar. It smells like a riverbed. Something is moving down h
 T('t_tinct', 'Bitter. Burns going down. Your hands stop shaking.', 'Bitter. Burns going down. That helps.'); T('t_slam', 'The front door slams behind you.', '[gasps] The door!'); T('t_shackle', 'The shackle drops open.', "That's the number. It's open."); T('t_budge', "It doesn't budge.", "No. That's not it.")
 T('p_shotgun', 'Shotgun acquired. Two barrels, both loaded.', 'A shotgun. Two barrels, both loaded.'); T('p_pistol', 'Pistol acquired. 7 rounds loaded.', 'A pistol. Seven rounds. Better than a knife.')
 T('p_cutters', 'Picked up Bolt Cutters.', "Bolt cutters. These'll do for that chain."); T('p_heron', 'Picked up Heron Key.', 'A key... shaped like a heron.'); T('p_fuse', 'Picked up Cartridge Fuse.', "A fuse. That's what I need."); T('p_ammo', 'Picked up Handgun Ammo.', 'Nine millimeter rounds.'); T('p_shells', 'Picked up Shotgun Shells.', 'Shotgun shells.'); T('p_tinct', 'Picked up Bitterroot Tincture.', 'Bitterroot tincture.')
+# the longer night
+G = lambda i, l, d='': quoted(i, 'grace', 'Grace', l, d)
+N('n_in1', 'Three weeks without a word. Then one letter, postmarked Hollowmere.'); N('n_in2', "It said, don't come looking."); N('n_in3', 'He knows me better than that.'); N('n_loud', "God, that's loud. They'll all hear it.")
+T('t_seven', "Seven o'clock. The case swings open. There's a key inside.", "Seven o'clock... There's a key inside."); T('t_tick', 'The clock ticks twice and stops. Nothing.', 'No. Not that one.'); N('n_card', "A place card. It's got my name on it.", '[frightened]'); N('n_look', 'They only move when I look away. Keep the light on them.', '[terrified, whispering]')
+N('n_grace', '...Grace?', '[whispering]'); G('g_chairs', 'Shh. He counts the chairs.', '[whispering]'); G('g_yours', "One of them's yours.", '[whispering]'); N('n_hold', "Hold still. I'm getting you out."); E('e_lock', "You can't. That's a church lock. Grace has the only key."); N('n_drown', 'The little girl? Eli, she drowned.')
+E('e_know', 'I know. She still comes down to supper.', '[haunted]'); E('e_under', "There's something under the chapel. It's what keeps getting him back up."); E('e_belt', 'I got this off his belt. It opens the iron gate. Go, before he misses it.', '[urgent whisper]'); E('e_hurry', 'Under the chapel, Nora. Please hurry.'); E('e_got', 'You got it. You actually got it.', '[relieved]')
+N('n_child', "Somebody's out there. That's a child."); N('n_eyes', "No eyes. They're listening. Walk, don't run.", '[barely audible whisper]'); N('n_drain', "The water's going down. The crypt's open."); A('a_bell', "Who's ringin' that bell?", '[calling out from far away, furious]')
+N('n_beat', "It's beating. It's got a heartbeat.", '[horrified]'); N('n_getsup', 'This is what gets up when he falls.'); N('n_roots', 'Three roots are feeding it. Cut those first.')
+G('g_sleep', 'You put it to sleep.', '[gentle]'); G('g_papa', "Papa wasn't bad. He just couldn't stop hearing it.", '[sad]'); N('n_need', "Grace, he's got my brother. I need the key to the cage.", '[gentle]'); G('g_hid', "I hid it. So he couldn't put anybody else in there."); G('g_pipe', "The big pipe goes home. Tell Papa supper's over."); G('g_time', "I'll come get him when it's time.", '[gentle]')
+A('a_go', "Go on, then. Mire's hungry too.", '[chuckling]'); N('n_water', "Something's moving in the water."); N('n_dogs', 'Dogs. They were dogs, once.'); N('n_sing', "Listen. Somebody's singing."); N('n_mae', '...Mae?', '[whispering, heartbroken]'); N('n_dust', "Nobody's dusted up here in years. But the lamps are lit."); N('n_pulse', 'I can feel it through the floor. Like a pulse.'); N('n_home', "The cellar. I'm back under the house.")
+A('a_feel', 'I can feel you down there, girl. What did you DO?', '[wounded, raging]'); N('n_winch', 'The bridge is up, and somebody took the winch handle.'); G('g_mine', "That one's mine."); G('g_soft', 'Walk soft. The big one hears best.', '[whispering]'); G('g_all', "They've all come down to supper.", '[whispering]')
+N('n_truck', "Eli's truck. Somebody covered it up. Like they were putting it to bed."); N('n_abel', "Abel Grell. At rest. The dirt's been pushed up from underneath.", '[uneasy]'); N('n_stone', 'Grace Grell. Aged nine years. There are fresh flowers on it.', '[sad]'); N('n_altar', "Supper's laid here, too."); G('g_late', "Come on, Papa. It's late.", '[tender]')
+T('t_iron', 'An iron gate, chained to its posts. A path runs down into the swamp behind it.', 'A path runs down into the swamp behind it.'); T('t_cold', 'The gate drags open. The air on the other side is colder.', "It's colder on this side."); T('t_little', 'The little key turns without a sound.', "Grace's room."); T('t_child', "A child's door. Locked. There are scratches on the inside of the frame.", "A child's door. There are scratches on the inside.")
+T('t_stair', "The stair door. Locked. The key can't have gone far.", "Locked. The key can't have gone far."); T('t_black', 'Black water, right up to the top step. Something has to drain it.', 'Black water, right up to the top step.')
+T('p_harp', 'Harpoon gun acquired. Quiet, and it hits like a truck.', 'A harpoon gun. Quiet.'); T('p_flare', 'Flare gun acquired. What it hits keeps burning.', 'A flare gun. This will burn.'); T('p_gatekey', 'Picked up Churchyard Key.', 'The churchyard key.'); T('p_cagekey', 'Picked up Cage Key.', "It's freezing cold."); T('p_nurkey', "Picked up Grace's Key.", "Grace's key."); T('p_winch', 'Picked up Winch Handle.', 'The winch handle.')
 # notes, read by whoever wrote them; the ones hiding a lock digit get one take per digit
 R = lambda i, who, t, d='': L.append((i, who, None, t, d))
 R('q1', 'eli', "Nora. The truck died on the levee road outside Hollowmere. A family called the Grells took me in. Kind folks, I thought. Supper every night at seven, everyone at the table, nobody leaves till Mr. Grell says grace.\n\nHe never eats. He just watches us.\n\nThere's something in the walls of this house. Black and wet, like river silt. Sometimes I hear it breathing.\n\nIf I'm not home by the first, don't come looking.\n\nI mean it. Eli.", '[reading a letter aloud, uneasy]'); R('q2', 'nora', 'The postmark is three weeks old.')
@@ -49,6 +66,12 @@ R('n1', 'mae', "Power to the garage has been out since the storm. Main fuse blew
 R('u1', 'grace', "Grace's supper rules!\nOne. Nobody leaves the table.\nTwo. Papa sits at the head.\nThree. The boathouse is for Papa only.\nFour. Don't look at the walls when they move.\n\nI saw Papa's boathouse number written on his hand.")
 R('v1', 'abel', "The Mire keeps what it loves.\nThe new boy is strong. He will sit at our table forever.", '[muttering, feverish]'); R('v2', 'abel', "Must not forget. Silt eats the memory... silt eats the memory... silt eats the...", '[muttering, trailing off]')
 R('w1', 'mae', "Abel changed the boathouse code again. He can't hold numbers in his head anymore, so he hides them round the house like a squirrel."); R('w2', 'mae', "Grace knows the first. God knows where the middle one went.", '[whispering]')
+R('c1', 'mae', "The key is where he won't look. Abel can't tell the time any more, not since the river. The only hour he knows is supper.\n\nSet the hall clock to it. Then keep quiet.")
+R('d1', 'mae', "We buried Grace at the chapel in March. Nine years old. Abel went down under the chapel that night, and asked for her back.\n\nNow there is a place laid for her every evening, and he talks to it. But last night, I heard small wet feet on the stairs.", '[grieving]')
+R('e1', 'nora', "Levee fails, six lost... the pastor and his choir, who would not leave the building. The singing went on for an hour after the water closed over the roof.")
+R('t1', 'toll', "Don't shoot unless you got to. Them singers come to noise. Blind as roots. The harpoon don't make no noise.\n\nI wound the footbridge up and threw the handle in my old wreck. It can't swim. I hope to God it can't swim.")
+R('pr1', 'pastor', "Three sluices hold the river back: one in the yard, one by the altar, one under the bell.\n\nThere is a thing down there with a pulse. While it beats, nothing buried in Hollowmere will stay buried. God forgive us. We have been singing to it.")
+R('k1', 'mae', "I can hear them through the door, and it is the loveliest thing. If you find a woman singing by herself in the dark, that will be me. Don't call my name. I might answer.", '[dreamy, unravelling]')
 for k, d in enumerate(D): R(f'u_{k}', 'grace', f'The first number is {d}.'); R(f'v_{k}', 'abel', f'The boathouse lock... second turn is {d}.', '[muttering]'); R(f'w_{k}', 'mae', f'He scratched the last digit into the bench here. {d.capitalize()}.')
 S = [ # name, seconds, takes, prompt, finishing
   ('gun', 2.0, 3, 'Single 9mm handgun gunshot fired indoors, extremely loud sharp transient crack, punchy low-end thump, short wooden room reverb tail, realistic close-up recording, no music', None),
@@ -58,6 +81,16 @@ S = [ # name, seconds, takes, prompt, finishing
   ('dry', .6, 1, 'Empty handgun trigger dry fire single metallic click, close-up', None),
   ('roar', 3.0, 2, 'Huge drowned swamp monster roaring in fury, wet guttural, deep, terrifying, close-up, horror creature, no music', None),
   ('transform', 7.0, 1, 'Horrific body transformation: bones cracking and stretching, wet flesh tearing, thick mud bubbling, roots creaking and growing, intensifying, horror, no music', None),
+  ('harpoon', 1.3, 1, 'Pneumatic speargun fired once: tight compressed air thump, elastic snap, steel bolt whistle, close-up, no music', None),
+  ('flare', 2.4, 1, 'Flare pistol fired once: hollow pop, then a fierce hissing magnesium flare burning away, close-up, no music', None),
+  ('hound', 2.0, 2, 'Drowned rotten dog snarling, wet gurgling growl rising to a lunge, monstrous, close-up, horror, no music', None),
+  ('yelp', 1.2, 1, 'Monstrous wet dog yelp of pain, gargling, horror creature, no music', None),
+  ('choir', 2.6, 2, 'Blind choir singer shrieking, a hymn note tearing into an inhuman layered scream, dissonant, terrifying horror, no music', None),
+  ('guest', 1.4, 1, 'Sudden rush of dry straw and burlap, wooden joints cracking, a scarecrow snapping into motion, horror sting, no music', None),
+  ('hum', 9.0, 1, 'Seamless loop of a ghostly drowned church choir humming one slow dissonant chord, breathy, distant, wet stone reverb, unsettling horror ambience', None),
+  ('bell', 4.0, 1, 'Single toll of a cracked rusty church bell, deep, long decay, distant across water, ominous, no music', None),
+  ('wheel', 1.3, 1, 'Huge rusted iron valve wheel turning a quarter turn, loud grinding metal shriek, close-up, no music', None),
+  ('whisper', 2.0, 1, 'Little girl ghost whispering unintelligibly, breathy, passing from ear to ear, horror, no music', None),
   ('row', 2.6, 2, 'Wooden rowboat oars, one slow rowing stroke on a calm lake: oarlock creak, blade dips, water swirl, drips, quiet dawn, no music', None),
 ]
 def post(path, body, out):
