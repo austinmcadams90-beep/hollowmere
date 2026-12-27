@@ -10,7 +10,8 @@ The game is built with [three.js](https://threejs.org/) and has the following gr
 - physically based materials
 - real-time shadows from your flashlight and the moon
 - bloom, film grain and fog
-- Abel, a drowned farmer the river gave back, drags a rusted spade, breaks into a run when he sees you, and brings it down two-handed. You can put him on his knees for a while, but he always gets up.
+- something lives on the ceilings of the Grell house. The Lodger scratches about overhead, stalks you, then drops. Hold the flashlight on him and he backs off; hurt him and he stays away for a while
+- Abel Grell looks like any old farmer, and you don't meet him until the boathouse. He chases in bursts, loses interest, and stays down over a minute if you put him on his knees, but he always gets up.
 - In the boathouse the Mire finishes what it started: Abel is torn into something else in front of you, the exits root over, and you have to kill it. Sidestep the charge and let him hit the wall.
 - Every note, thought and line is voiced, and each note is its own tattered sheet in its writer's hand. Voices can be turned off in the pause menu.
 - silt-born crawlers: many-limbed, toothed things that scuttle limb over limb, then sink into a black puddle and climb out of it as tall drowned figures that limp, stumble and claw their way toward you
@@ -49,7 +50,7 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 | `js/game.js` | the core: world building, Abel and the crawlers, puzzles, audio (procedural Web Audio), save/load |
 | `js/map.js` | the tile map, areas and stairs |
 | `js/detail.js` | set dressing for every area |
-| `js/foes.js` | hounds, Guests, the choir and the Heart |
+| `js/foes.js` | the Lodger, hounds, Guests, the choir and the Heart |
 | `js/hands.js` | first-person hands and weapon poses |
 | `js/tale.js` | story: cutscenes, objectives, item placement and Grace |
 | `js/notes.js` | paints the notes: paper, handwriting, stains and tears |
@@ -62,7 +63,7 @@ A desktop browser with a dedicated or modern integrated GPU is recommended. The 
 ## Credits
 
 - **Textures and props:** [Poly Haven](https://polyhaven.com/) (CC0). The props include furniture, barrels, crates, lamps, trees, the rat, the bolt cutters, the rowboat shed shutter and the car.
-- **Abel, the crawlers, the hounds, the Guests, the choir, Grace and the weapons:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) and, for the shotgun, [ElevenLabs](https://elevenlabs.io/) (see `concept/`). Abel's and the risen crawler's skeletons and base animations were made with Tripo; the crawling gait and the grasping, stumbling and head movement are code.
+- **Abel, the Lodger, the crawlers, the hounds, the Guests, the choir, Grace and the weapons:** 3D models generated with [Tripo 3D](https://www.tripo3d.ai/) from concept art made with [Runway](https://runwayml.com/) and, for the shotgun, [ElevenLabs](https://elevenlabs.io/) (see `concept/`). Abel's and the risen crawler's skeletons and base animations were made with Tripo; the crawling gait and the grasping, stumbling and head movement are code.
 - **Eli and his animations:** [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) avatars and motion-capture clips (MIT, see `assets/models/LICENSE-rocketbox.md`). They were converted to glTF for this game.
 - **First-person hand:** the generic hand from [webxr-input-profiles](https://github.com/immersive-web/webxr-input-profiles) (see `assets/models/LICENSE-webxr-hand.md`), re-rigged and retextured for this game.
 - **Engine:** [three.js](https://threejs.org/) (MIT, see `lib/LICENSE-three.txt`).

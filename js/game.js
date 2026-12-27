@@ -83,7 +83,7 @@ addEventListener('resize', resize); resize();
 
 // ===================================================================== ASSETS
 const TEXN = ['decrepit_wallpaper', 'weathered_planks', 'weathered_plank_siding', 'old_wood_floor', 'dark_wooden_planks', 'mossy_stone_wall', 'mossy_cobblestone', 'rusty_corrugated_iron', 'garage_floor', 'brown_mud_leaves_01', 'rough_pine_door', 'rusted_shutter', 'bark_willow', 'weathered_brown_planks', 'worn_mossy_plasterwall', 'mossy_brick', 'dirty_carpet', 'wood_peeling_paint_weathered', 'fabric_leather_02', 'denim_fabric'];
-const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'pistol', 'knife', 'shotgun', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'abel', 'eli', 'stalker', 'stalker_man', 'crawler', 'silt_risen', 'choir', 'guest', 'grace', 'hound', 'harpoon', 'flaregun', 'hand_r', ...PROPN];
+const MODN = ['Lantern_01', 'vintage_oil_lamp', 'caged_hanging_light', 'bolt_cutters_01', 'pistol', 'knife', 'shotgun', 'ammo_box', 'power_box_01', 'dining_table', 'dining_chair_02', 'Rockingchair_01', 'GothicCabinet_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'old_bed_frame', 'covered_car', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'wooden_crate_01', 'Barrel_01', 'metal_tool_chest', 'rusted_spade_01', 'street_rat', 'drawer_cabinet', 'ArmChair_01', 'abel', 'eli', 'stalker', 'stalker_man', 'lodger', 'crawler', 'silt_risen', 'choir', 'guest', 'grace', 'hound', 'harpoon', 'flaregun', 'hand_r', ...PROPN];
 const TEX = {}, MOD = {};
 const texLoader = new THREE.TextureLoader(), gltfLoader = new GLTFLoader(); gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -578,7 +578,7 @@ function pinHips(R){ R.model.position.x = R.model.position.z = 0; R.root.updateM
 const _qr = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _qa = new THREE.Quaternion();
 function bodyTurn(R, bone, x, y, z){ const b = R.bones[bone]; if (!b) return; const ang = Math.hypot(x, y, z); if (ang < 1e-4) return;
   R.root.getWorldQuaternion(_qr); b.parent.getWorldQuaternion(_qp); _ax.set(x / ang, y / ang, z / ang).applyQuaternion(_qr).applyQuaternion(_qp.invert()); b.quaternion.premultiply(_qa.setFromAxisAngle(_ax, ang)); }
-// Abel has two bodies. For most of the night he is the drowned man the river gave back; in the boathouse the Mire finishes the job.
+// Abel has two bodies. For most of the night he could pass for a living man, until you look at how he stands; in the boathouse the Mire finishes the job.
 // Both carry a dissolve so one can be eaten away from the feet up while the other stands revealed behind the same ragged line.
 const FORMS = {}, dissolve = { man: { uCut: { value: -9 }, uSide: { value: 1 } }, beast: { uCut: { value: 99 }, uSide: { value: -1 } } };
 const CUT_GLSL = `varying vec3 vDh; uniform float uCut, uSide;\n` + NOISE_GLSL + `float cutE(){ return vDh.y + vn3(vDh * 6.) * .5 + vn3(vDh * 19.) * .16 - uCut; }\n`;
@@ -594,7 +594,7 @@ function makeAbel(key, height, look){
   root.visible = false; scene.add(root); return C;
 }
 function buildStalker(){
-  FORMS.man = makeAbel('stalker_man', 2.05, { color: [.4, .44, .4], rough: .6, cut: dissolve.man, spade: 1, head: 0 });
+  FORMS.man = makeAbel('stalker_man', 1.95, { color: [.86, .82, .78], rough: .74, cut: dissolve.man, spade: 1, head: 0 });
   FORMS.beast = makeAbel('stalker', 2.62, { color: [.27, .285, .255], rough: .7, cut: dissolve.beast, eyes: 1, head: -.38 });
   stalkerC = FORMS.man;
 }
@@ -692,6 +692,17 @@ silt eats the`],
 He scratched the LAST digit into the bench here:  ${codeDigits[2]}
 
 Grace knows the first. God knows where the middle one went.
+
+— M.`],
+  l: () => ["Card tacked up in the hall", `House rules for boarders.
+
+MR. PELL — room at the top of the stairs, paid through spring.
+
+He went into the water with the rest, and he came home with the rest. But he won't use the floor any more. Says it's still wet.
+
+Listen for his fingernails. He can't abide a light held on him. If he comes down, HURT him and he'll go back up.
+
+I still leave his supper on top of the wardrobe.
 
 — M.`],
   c: () => ["Folded note, slid under the stair door", `Whoever you are, the stairs are locked for your own good.
@@ -824,7 +835,7 @@ function musBraam(){ const C = AU.ctx, M = AU.mus, t = C.currentTime; for (const
 // how close the danger is, 0..1: the stalker and any awake silt-born nearby
 function threatLevel(){ let th = 0;
   if (stalker.state !== 'dormant' && stalker.state !== 'down'){ const d = Math.hypot(stalker.x - player.x, stalker.y - player.y); th = clamp(1.15 - d / 9, 0, 1); if (hunting()) th = Math.max(th, .6 + clamp(1 - d / 6, 0, 1) * .4); else if (stalker.state === 'search' || stalker.state === 'investigate') th = Math.max(th * .9, .3); }
-  if (F) for (const f of F.foes){ if (!f.active || f.gone || f.dead) continue; const d = Math.hypot(f.x - player.x, f.y - player.y); if (d > 13) continue; const near = clamp(1 - d / 11, 0, 1); th = Math.max(th, f.kind === 'hound' ? (f.state === 'lurk' ? near * .4 : f.state === 'circle' ? .45 + near * .3 : .9) : f.kind === 'choir' ? (f.state === 'sing' || f.state === 'return' ? near * .5 : .75 + near * .25) : f.kind === 'guest' ? (f.awake && d < 9 ? (f.moved ? .85 : .4) * clamp(1.3 - d / 9, 0, 1) : 0) : f.closed ? .5 : .55 + near * .4); }
+  if (F) for (const f of F.foes){ if (!f.active || f.gone || f.dead) continue; const d = Math.hypot(f.x - player.x, f.y - player.y); if (d > 13) continue; const near = clamp(1 - d / 11, 0, 1); th = Math.max(th, f.kind === 'hound' ? (f.state === 'lurk' ? near * .4 : f.state === 'circle' ? .45 + near * .3 : .9) : f.kind === 'choir' ? (f.state === 'sing' || f.state === 'return' ? near * .5 : .75 + near * .25) : f.kind === 'lodger' ? (f.state === 'roam' || f.state === 'flee' ? near * .4 : f.state === 'stalk' ? .4 + near * .35 : .95) : f.kind === 'guest' ? (f.awake && d < 9 ? (f.moved ? .85 : .4) * clamp(1.3 - d / 9, 0, 1) : 0) : f.closed ? .5 : .55 + near * .4); }
   for (const c of crawlers){ if (!c.active || c.dead) continue; const d = Math.hypot(c.x - player.x, c.y - player.y); if (d > 8) continue; th = Math.max(th, clamp(1 - d / 8, 0, 1) * (c.risen ? .95 : c.aware ? .8 : .45)); }
   return th; }
 function nz(dur, type, f, q, gain, pan, att, f2){ const C = AU.ctx; if (!C) return; const t = C.currentTime, s = C.createBufferSource(); s.buffer = AU.nb; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
@@ -883,8 +894,8 @@ const SFX = {
 // Every subtitle with a recording speaks it. One line at a time: story lines wait their turn, taunts are dropped, pickups stay silent if someone is already talking.
 const VO = { lines: {}, len: {}, buf: {}, q: [], until: 0, src: [], tok: 0, on: true }; try { VO.on = localStorage.getItem('hm3_v') !== '0'; } catch (e) {}
 const VO_READY = fetch('assets/audio/voices.json').then(r => r.ok ? r.json() : null).then(j => { if (j){ VO.lines = j.lines; VO.len = j.len; } }).catch(() => {});
-const SMPN = { gun: 3, shotgun: 3, reload: 1, sgreload: 1, dry: 1, roar: 2, transform: 1, row: 2, harpoon: 1, flare: 1, hound: 2, yelp: 1, choir: 2, guest: 1, hum: 1, bell: 1, wheel: 1, whisper: 1 };
-function foeSound(n, vol, f){ const p = panOf(f.x, f.y); if (sample(n, vol * clamp(1.3 - Math.hypot(f.x - player.x, f.y - player.y) / 14, .15, 1), p)) return; if (n === 'choir'){ for (const k of [440, 466, 587]) tone(k, 1.3, 'sawtooth', .06 * vol, k * 1.5, p, .15); } else if (n === 'yelp') tone(620, .3, 'sawtooth', .1 * vol, 260, p); else if (n === 'hound') SFX.growl(vol, p); else SFX.guest(vol, p); }
+const SMPN = { gun: 3, shotgun: 3, reload: 1, sgreload: 1, dry: 1, roar: 2, transform: 1, row: 2, harpoon: 1, flare: 1, hound: 2, yelp: 1, choir: 2, guest: 1, lodger: 2, skitter: 2, hum: 1, bell: 1, wheel: 1, whisper: 1 };
+function foeSound(n, vol, f){ const p = panOf(f.x, f.y); if (sample(n, vol * clamp(1.3 - Math.hypot(f.x - player.x, f.y - player.y) / 14, .15, 1), p)) return; if (n === 'choir'){ for (const k of [440, 466, 587]) tone(k, 1.3, 'sawtooth', .06 * vol, k * 1.5, p, .15); } else if (n === 'yelp') tone(620, .3, 'sawtooth', .1 * vol, 260, p); else if (n === 'hound') SFX.growl(vol, p); else if (n === 'skitter') SFX.drag(vol, p); else SFX.guest(vol, p); }
 // the Choir's one long chord, louder and further to one side the nearer you are
 function hum(k, p){ if (!AU.ctx) return; if (!AU.hum){ const b = VO.buf['s/hum0']; if (!(b instanceof AudioBuffer)) return; const C = AU.ctx, s = C.createBufferSource(), g = C.createGain(), pn = C.createStereoPanner(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(pn); pn.connect(AU.master); g.connect(AU.mus.rv); s.start(); AU.hum = { g, pn }; } AU.hum.g.gain.setTargetAtTime(k * .7, AU.ctx.currentTime, .25); AU.hum.pn.pan.setTargetAtTime(p || 0, AU.ctx.currentTime, .2); }
 function clipBuf(path){ return VO.buf[path] = VO.buf[path] || fetch('assets/audio/' + path + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AU.ctx.decodeAudioData(b)).then(b => VO.buf[path] = b).catch(() => null); }
@@ -900,7 +911,7 @@ async function speak(ids){ const tok = ++VO.tok, C = AU.ctx; VO.until = C.curren
   VO.until = C.currentTime + at; }
 function stopVoices(){ VO.tok++; VO.q = []; VO.until = 0; for (const s of VO.src){ try { s.stop(); } catch (e) {} } VO.src = []; duck(false); }
 function stepVoices(){ if (!AU.ctx || talking()) return; if (VO.src.length){ VO.src = []; duck(false); } if (VO.q.length) VO.q.shift()(); }
-const NOTE_VO = { q: () => ['q1', 'q2'], r: () => ['r1'], n: () => ['n1'], u: () => ['u1', 'u_' + codeDigits[0]], v: () => ['v1', 'v_' + codeDigits[1], 'v2'], w: () => ['w1', 'w_' + codeDigits[2], 'w2'], c: () => ['c1'], d: () => ['d1'], e: () => ['e1'], t: () => ['t1'], p: () => ['pr1'], k: () => ['k1'] };
+const NOTE_VO = { q: () => ['q1', 'q2'], r: () => ['r1'], n: () => ['n1'], u: () => ['u1', 'u_' + codeDigits[0]], v: () => ['v1', 'v_' + codeDigits[1], 'v2'], w: () => ['w1', 'w_' + codeDigits[2], 'w2'], c: () => ['c1'], l: () => ['l1'], d: () => ['d1'], e: () => ['e1'], t: () => ['t1'], p: () => ['pr1'], k: () => ['k1'] };
 const panOf = (x, y) => clamp(Math.sin(Math.atan2(y - player.y, x - player.x) - player.a), -1, 1) * .9;
 function audioUpdate(dt){
   if (!AU.ctx) return; const C = AU.ctx, t = C.currentTime, out = outdoorTile(Math.floor(player.x), Math.floor(player.y));
@@ -950,11 +961,11 @@ function bfs(sx, sy, tx, ty, finale){
   if (prev[goal] === -1) return null; let c = goal; while (prev[c] !== s) c = prev[c]; return [c % MW, (c / MW) | 0];
 }
 function randomRoam(){ for (let k = 0; k < 60; k++){ const x = 13 + (Math.random() * 32) | 0, y = 3 + (Math.random() * 15) | 0; const ch = at(x, y); if (FLOORC.includes(ch) && !isOut(ch) && !safeT[y * MW + x] && bfs(Math.floor(stalker.x), Math.floor(stalker.y), x, y)) return [x + .5, y + .5]; } return [stalker.sx, stalker.sy]; }
-function noiseAt(x, y, r){ F.hear(x, y, r); if (['dormant', 'down', 'intro'].includes(stalker.state) || hunting()) return; if (Math.hypot(stalker.x - x, stalker.y - y) < r){ stalker.state = 'investigate'; stalker.tx = x; stalker.ty = y; stalker.t = 0; } }
+function noiseAt(x, y, r){ F.hear(x, y, r); if (['dormant', 'down', 'intro'].includes(stalker.state) || hunting() || stalker.calm > 0) return; if (Math.hypot(stalker.x - x, stalker.y - y) < r){ stalker.state = 'investigate'; stalker.tx = x; stalker.ty = y; stalker.t = 0; } }
 // he will not set foot past the iron gate, up the stairs or under the chapel; he does not need to
 const beyond = () => player.y > 32 || (player.x > 44.8 && player.y < 32 && at(Math.floor(player.x), Math.floor(player.y)) !== '.') || player.x > 46;
 function updateStalker(dt){
-  const S = stalker; stalkerC.root.visible = S.state !== 'dormant' && Math.hypot(S.x - player.x, S.y - player.y) < 26; if (S.state === 'dormant') return; if (S.state === 'boss'){ updateBoss(dt); return; }
+  const S = stalker; S.calm = Math.max(0, (S.calm || 0) - dt); stalkerC.root.visible = S.state !== 'dormant' && Math.hypot(S.x - player.x, S.y - player.y) < 26; if (S.state === 'dormant') return; if (S.state === 'boss'){ updateBoss(dt); return; }
   const pd = Math.hypot(player.x - S.x, player.y - S.y), pSafe = isSafe(player.x, player.y) || beyond();
   S.sayT -= dt; S.cool -= dt; S.stag -= dt; let moving = 0;
   const done = () => { const R = stalkerC; R.root.position.set(S.x * TS, 0, S.y * TS); R.root.rotation.y = lerpAng(R.root.rotation.y, Math.PI / 2 - S.a, dt * 8); R.model.position.y = R.baseY;
@@ -974,28 +985,29 @@ function updateStalker(dt){
 bodyTurn(R, 'Head', R.look.head ? (R.cur === 'run' ? -.75 : R.cur === 'slash' ? -.5 : R.look.head) + tw : tw * .5 - (R.cur === 'run' ? .25 : 0), -look * .7, Math.sin(time * .8) * (R.look.head ? .16 : .07) + tw); }
     for (const e of R.eyes) e.material.opacity = S.state === 'down' ? 0 : .7 + Math.sin(time * 9) * .1 + (S.state === 'chase' || S.state === 'finale' ? .3 : 0); };
   if (S.state === 'intro'){ S.t -= dt; S.a = Math.atan2(player.y - S.y, player.x - S.x); if (S.t <= 0){ S.state = 'chase'; S.lost = 0; } done(); return; }
-  if (S.state === 'down'){ S.t -= dt; if (S.t <= 0){ S.state = flags.freed ? 'finale' : 'search'; S.hp = 0; S.t = 8; S.tx = player.x; S.ty = player.y; SFX.growl(.6, panOf(S.x, S.y)); say("He's getting back up...", 3); } done(); return; }
+  if (S.state === 'down'){ S.t -= dt; if (S.t <= 0){ S.state = 'wander'; S.hp = 0; S.tx = 0; S.calm = 12; SFX.growl(.6, panOf(S.x, S.y)); say("He's getting back up...", 3); } done(); return; }
   const toP = Math.atan2(player.y - S.y, player.x - S.x), facing = Math.abs(angDiff(toP, S.a));
-  const range = player.light ? 8 : 4.5;
+  const range = S.calm > 0 ? 1.6 : player.light ? 6.5 : 3.2;
   const sees = pd < range && (facing < 1.2 || pd < 1.6) && !pSafe && los(S.x, S.y, player.x, player.y);
   if (S.state !== 'finale'){
     if (sees){ if (S.state !== 'chase'){ S.state = 'chase'; SFX.stinger(); if (S.sayT <= 0){ say('Abel: "' + pick(LINES.chase) + '"', 3); S.sayT = 6; } } S.lx = player.x; S.ly = player.y; S.lost = 0; }
     if (S.state === 'chase'){
+      S.chT = (S.chT || 0) + dt; if (S.chT > 14 && pd > 1.3){ S.state = 'wander'; S.calm = 20; S.chT = 0; [S.tx, S.ty] = randomRoam(); if (S.sayT <= 0){ say('Abel: "' + pick(LINES.lost) + '"', 3); S.sayT = 8; } } else // he runs out of breath, or interest
       if (pSafe){ S.state = 'wander'; [S.tx, S.ty] = randomRoam(); if (S.sayT <= 0 && pd < 5){ say('Abel: "' + pick(LINES.safe) + '"', 3.5); S.sayT = 8; } }
-      else if (!sees){ S.lost += dt; if (S.lost > 6){ S.state = 'search'; S.t = 10; S.tx = S.lx; S.ty = S.ly; if (S.sayT <= 0){ say('Abel: "' + pick(LINES.lost) + '"', 3); S.sayT = 8; } } }
+      else if (!sees){ S.lost += dt; if (S.lost > 3.5){ S.state = 'search'; S.t = 6; S.tx = S.lx; S.ty = S.ly; if (S.sayT <= 0){ say('Abel: "' + pick(LINES.lost) + '"', 3); S.sayT = 8; } } }
       if (S.sayT <= 0 && Math.random() < dt * .08){ say('Abel: "' + pick(LINES.chase) + '"', 3); S.sayT = 9; }
-    }
+    } else S.chT = Math.max(0, (S.chT || 0) - dt * .5);
   } else { S.lx = player.x; S.ly = player.y; }
   let tx, ty, spd;
   switch (S.state){
-    case 'chase': tx = sees ? player.x : S.lx; ty = sees ? player.y : S.ly; spd = 1.3; break;
+    case 'chase': tx = sees ? player.x : S.lx; ty = sees ? player.y : S.ly; spd = 1.15; break;
     case 'finale': tx = player.x; ty = player.y; spd = 1.65; break;
     case 'search': tx = S.tx; ty = S.ty; spd = .85; S.t -= dt; if (Math.hypot(tx - S.x, ty - S.y) < .4){ const r = randomRoam(); S.tx = r[0]; S.ty = r[1]; } if (S.t <= 0) S.state = 'wander'; break;
     case 'investigate': tx = S.tx; ty = S.ty; spd = 1.05; if (Math.hypot(tx - S.x, ty - S.y) < .5){ S.t += dt; if (S.t > 2.5){ S.state = 'wander'; const r = randomRoam(); S.tx = r[0]; S.ty = r[1]; } } break;
     default: if (!S.tx || Math.hypot(S.tx - S.x, S.ty - S.y) < .4){ const r = randomRoam(); S.tx = r[0]; S.ty = r[1]; } tx = S.tx; ty = S.ty; spd = .62;
   }
   if (S.stag > 0) spd *= .2;
-  if (S.wind > 0){ S.wind -= dt; S.a = toP; if (S.wind <= 0){ S.strikeT = .38; if (pd < .9 && !pSafe){ hurtPlayer(30); SFX.hit(); } S.cool = 1.4; } done(); return; }
+  if (S.wind > 0){ S.wind -= dt; S.a = toP; if (S.wind <= 0){ S.strikeT = .38; if (pd < .9 && !pSafe){ hurtPlayer(25); SFX.hit(); S.cool = 3; } else S.cool = 1.8; } done(); return; }
   if ((S.state === 'chase' || S.state === 'finale') && pd < .62 && S.cool <= 0 && !pSafe){ S.wind = .55; SFX.growl(.5, panOf(S.x, S.y)); done(); return; }
   let mx = tx, my = ty;
   if (!((S.state === 'chase' || S.state === 'finale') && pd < 2 && los(S.x, S.y, tx, ty))){
@@ -1007,7 +1019,7 @@ bodyTurn(R, 'Head', R.look.head ? (R.cur === 'run' ? -.75 : R.cur === 'slash' ? 
     S.step += moved; if (S.step > .42){ S.step = 0; const v = clamp(1 - pd / 9, 0, 1); if (v > 0) SFX.stomp(.15 + v * .6, panOf(S.x, S.y)); } }
   done();
 }
-const DOWN_TIME = 40; // seconds he stays on his knees once you put him down
+const DOWN_TIME = 70; // seconds he stays on his knees once you put him down
 function lerpAng(a, b, t){ return a + angDiff(b, a) * clamp(t, 0, 1); }
 function hitStalker(dmg, burn){
   if (stalker.state === 'boss'){ hitBoss(dmg, burn); return; }
@@ -1201,7 +1213,7 @@ function takeStairs(ch){ const no = tale.stairLock(ch); if (no){ SFX.click(); re
   if (ch === 'l' && flags.gotHeron && !flags.seep){ flags.seep = 1; activateSeep(); say('The walls are weeping silt... Something crawled out of them.', 4); }
   tale.arrive(ch); }
 // everything has come inside by the time you surface
-function homecoming(){ F.wake([7111, 7112, 7113, 7114, 7115], { cool: 1.5 }); for (const c of crawlers) if (c.ret && !flags.killed.includes(c.id)){ c.active = true; c.g.visible = true; } Object.assign(stalker, { x: 26.5, y: 5.6, state: 'wander', hp: 0, tx: 0, path: null, wind: 0 }); }
+function homecoming(){ F.wake([7111, 7112, 7113, 7114, 7115], { cool: 1.5 }); for (const c of crawlers) if (c.ret && !flags.killed.includes(c.id)){ c.active = true; c.g.visible = true; } Object.assign(stalker, { x: 26.5, y: 5.6, state: 'wander', hp: 0, tx: 0, path: null, wind: 0, calm: 15, chT: 0 }); }
 function freeEli(){
   flags.freed = true; delete inv.cagekey; SFX.clank(); say('Eli: "You got it. You actually got it."', 3); later(3.2, () => say('Nora: "Can you walk? Get to the boat. Now."', 3));
   playClip(eli, 'idle', .8); later(6.6, () => startCine(transformScene())); setObjective();
@@ -1336,11 +1348,10 @@ function updatePlayer(dt){
   player.cool -= dt; player.swing = Math.max(0, player.swing - dt); player.recoil = Math.max(0, player.recoil - dt * 6);
   if (player.reload > 0){ player.reload -= dt; if (player.reload <= 0){ const K = WPN[player.weapon], n = Math.min(K.max - player[K.clip], inv[K.ammo] || 0); player[K.clip] += n; inv[K.ammo] -= n; if (!inv[K.ammo]) delete inv[K.ammo]; } }
   const ti = Math.floor(player.y) * MW + Math.floor(player.x); for (let yy = -1; yy <= 1; yy++) for (let xx = -1; xx <= 1; xx++){ const k = ti + xx + yy * MW; if (k >= 0 && k < visited.length) visited[k] = 1; }
-  if (!flags.inside && player.y < 14.6 && player.y > 3 && player.x > 12 && player.x < 30){ flags.inside = true; introStalker(); }
+  if (!flags.inside && player.y < 14.6 && player.y > 3 && player.x > 12 && player.x < 30){ flags.inside = true; startCine(tale.lodgerScene()); }
   if (flags.freed && Math.floor(player.x) === exitTile[0] && Math.floor(player.y) === exitTile[1]) ending();
   if (player.objT > 0) player.objT -= dt;
 }
-function introStalker(){ startCine(tale.abelScene()); }
 function turn(a, p){ player.a += a; player.pitch = clamp(player.pitch - p, -1.25, 1.25); cam.sway = clamp(cam.sway - a * 2, -.25, .25); cam.swayP = clamp(cam.swayP + p * 2, -.2, .2); }
 
 // ===================================================================== CAMERA / FRAME UPDATE
@@ -1495,7 +1506,7 @@ function drawRadar(){ const c = $('radar'), g = c.getContext('2d'), W = c.width,
     if (d > lim){ px = dx / d * lim * s; py = dy / d * lim * s; r *= .7; } g.globalAlpha = a; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14 + pulse * 10; g.beginPath(); g.arc(px, py, r * (1 + pulse * .25), 0, 7); g.fill();
     g.globalAlpha = a * .5 * (1 - pulse); g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(px, py, r * (1.6 + pulse * 1.6), 0, 7); g.stroke(); g.shadowBlur = 0; g.globalAlpha = 1; };
   for (const cr of crawlers){ if (!cr.active || cr.dead) continue; const d = Math.hypot(cr.x - player.x, cr.y - player.y); if (d > RADAR_R * 1.5) continue; contact(cr.x, cr.y, cr.risen ? 8 : 6, cr.aware ? '#ff3020' : '#b02818', clamp(1.6 - d / RADAR_R, .35, 1)); }
-  for (const f of F.foes){ if (!f.active || f.gone || f.dead || (f.kind === 'guest' && !f.moved)) continue; const d = Math.hypot(f.x - player.x, f.y - player.y); if (d < RADAR_R * 1.5) contact(f.x, f.y, f.still || f.big ? 9 : 6, f.state === 'lurk' || f.state === 'sing' || f.state === 'return' || f.closed ? '#b02818' : '#ff3020', clamp(1.6 - d / RADAR_R, .35, 1)); }
+  for (const f of F.foes){ if (!f.active || f.gone || f.dead || (f.kind === 'guest' && !f.moved)) continue; const d = Math.hypot(f.x - player.x, f.y - player.y); if (d < RADAR_R * 1.5) contact(f.x, f.y, f.still || f.big ? 9 : 6, f.state === 'lurk' || f.state === 'roam' || f.state === 'flee' || f.state === 'sing' || f.state === 'return' || f.closed ? '#b02818' : '#ff3020', clamp(1.6 - d / RADAR_R, .35, 1)); }
   if (!['dormant', 'down'].includes(stalker.state)){ const d = Math.hypot(stalker.x - player.x, stalker.y - player.y); if (d < RADAR_R * 2.5) contact(stalker.x, stalker.y, 11, hunting() ? '#ff1a10' : '#d83020', clamp(1.8 - d / RADAR_R, .4, 1)); }
   g.restore();
   // sweep, rings and the player marker (heading is always up)
@@ -1518,7 +1529,7 @@ function resetWorld(){
   for (const k in doors){ const d = doors[k]; setDoor(d, false, true); if (d.chain){ d.chain.visible = true; resetChain(d); } if (d.lock) d.lock.visible = true; }
   for (const e of ents){ e.dead = e.when ? 3 : 0; if (e.mesh) e.mesh.visible = !e.dead; if (e.glint) e.glint.visible = !e.dead; }
   clearShots(); F.reset(); tale.reset();
-  const k = mk1('k'); stalker = { x: k.x + .5, y: k.y + .5, sx: k.x + .5, sy: k.y + .5, a: Math.PI, state: 'dormant', hp: 0, cool: 0, wind: 0, path: null, rep: 0, t: 0, lx: 0, ly: 0, lost: 0, step: 0, stag: 0, door: 0, tx: 0, ty: 0, sayT: 0 };
+  const k = mk1('k'); stalker = { x: k.x + .5, y: k.y + .5, sx: k.x + .5, sy: k.y + .5, a: Math.PI, state: 'dormant', hp: 0, cool: 0, wind: 0, path: null, rep: 0, t: 0, lx: 0, ly: 0, lost: 0, calm: 0, chT: 0, step: 0, stag: 0, door: 0, tx: 0, ty: 0, sayT: 0 };
   for (const c of crawlers){ c.x = c.hx; c.y = c.hy; c.hp = 3; c.dead = 0; c.cool = 0; c.stag = 0; c.aware = 0; c.lunge = 0; c.burn = 0; c.active = !c.seep && !c.ret && !c.spare; resetCrawlerForm(c); c.g.visible = c.active; }
   setPower(false); for (const L of lamps) if (L.power) L.flickOn = 0;
   timers = []; stopVoices(); cine = null; setForm('man'); resetBoss();
@@ -1543,7 +1554,7 @@ function loadGame(){
   if (player.hp < 40) player.hp = 40; tale.sync(); if (flags.seep) activateSeep(); if (flags.power) { setPower(true); for (const L of lamps) L.flickOn = 0; }
   if (flags.bossDead){ eli.root.visible = false; stalker.state = 'dormant'; if (player.hp < 50) player.hp = 50; }
   else if (flags.freed) beginBoss(true);
-  else if (data.st !== 'dormant'){ stalker.state = 'wander'; if (Math.hypot(stalker.x - player.x, stalker.y - player.y) < 5){ stalker.x = 40.5; stalker.y = 6.5; } stalker.tx = 0; }
+  else if (data.st !== 'dormant' && flags.met){ stalker.state = 'wander'; stalker.calm = 8; if (Math.hypot(stalker.x - player.x, stalker.y - player.y) < 5){ stalker.x = 40.5; stalker.y = 6.5; } stalker.tx = 0; }
   moonL.shadow.needsUpdate = true; setObjective(); return true;
 }
 function newGame(){

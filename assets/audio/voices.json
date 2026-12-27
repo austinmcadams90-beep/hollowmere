@@ -125,7 +125,12 @@
 "Picked up Churchyard Key.": "p_gatekey",
 "Picked up Cage Key.": "p_cagekey",
 "Picked up Grace's Key.": "p_nurkey",
-"Picked up Winch Handle.": "p_winch"
+"Picked up Winch Handle.": "p_winch",
+"Nora: \"Hello...? Eli?\"": "n_hello",
+"Nora: \"It's on the ceiling.\"": "n_ceil",
+"Nora: \"It doesn't like the light. Keep the light on it.\"": "n_light",
+"Nora: \"Mr. Pell. Room at the top of the stairs.\"": "n_pell",
+"Eli: \"Nora... behind you!\"": "e_run"
 },
 "len": {
 "t_place": 3.47,
@@ -254,6 +259,11 @@
 "p_cagekey": 1.93,
 "p_nurkey": 1.33,
 "p_winch": 1.44,
+"n_hello": 2.12,
+"n_ceil": 1.72,
+"n_light": 2.98,
+"n_pell": 3.16,
+"e_run": 2.06,
 "q1": 29.28,
 "q2": 2.53,
 "r1": 24.14,
@@ -269,6 +279,7 @@
 "t1": 14.68,
 "pr1": 17.27,
 "k1": 11.94,
+"l1": 23.25,
 "u_0": 2.38,
 "v_0": 3.97,
 "w_0": 4.08,

@@ -11,6 +11,7 @@ const STYLE = {
   v: { who: 'abel', w: 1000, h: 960, base: [142, 116, 78], ink: '#2a0705', size: 62, lead: 76, burlap: 1, folds: [], vfold: 0, stains: 6, tear: 26, corner: [1, 1, 0, 1], seed: 51, drips: 1 },
   w: { who: 'mae', w: 880, h: 960, base: [188, 176, 142], ink: '#23201c', size: 32, lead: 58, grid: 1, folds: [.5], vfold: .5, stains: 3, grease: 7, nail: [.48, .05], tear: 15, corner: [1, 0, 1, 0], seed: 67 },
   c: { who: 'mae', w: 820, h: 900, base: [208, 194, 156], ink: '#2b1c12', size: 32, lead: 58, folds: [.5], vfold: .5, stains: 3, tear: 13, corner: [0, 0, 1, 0], seed: 101 },
+  l: { who: 'mae', w: 900, h: 1080, base: [210, 192, 148], ink: '#2a2018', size: 31, lead: 55, folds: [], vfold: .5, stains: 4, grease: 2, nail: [.5, .045], tear: 14, corner: [0, 1, 0, 1], seed: 97 },
   d: { who: 'mae', w: 920, h: 1200, base: [204, 188, 150], ink: '#28241f', size: 31, lead: 56, rules: '#94a2b4', margin: 1, folds: [], vfold: 0, stains: 4, wet: 1, tear: 20, corner: [1, 0, 0, 0], seed: 113 },
   e: { who: 'print', w: 760, h: 1080, base: [196, 178, 132], ink: '#1c1a16', size: 32, lead: 44, folds: [.5], vfold: 0, stains: 4, tear: 9, corner: [0, 1, 0, 0], seed: 127 },
   t: { who: 'toll', w: 900, h: 1080, base: [178, 164, 128], ink: '#1d2a30', size: 46, lead: 54, grid: 1, folds: [1 / 3, 2 / 3], vfold: 0, stains: 6, wet: 1, grease: 5, tear: 18, corner: [0, 1, 1, 0], seed: 139 },
