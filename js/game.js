@@ -1632,7 +1632,8 @@ function frame(now){
   requestAnimationFrame(frame); if (!ready) return;
   const dt = Math.min(.05, (now - last) / 1000); last = now; fpsA = fpsA * .95 + (1 / Math.max(dt, .001)) * .05;
   if (state === 'play'){
-    time += dt; stats.time += dt; runTimers(dt);
+    time += dt; stats.time += dt; runTimers(dt); }
+  if (state === 'play'){ // a timer may just have started a cutscene
     if (player.qturn){ const s = Math.min(player.qturn, dt * 10); turn(s, 0); player.qturn -= s; if (player.qturn < .001) player.qturn = 0; }
     updatePlayer(dt); updateStalker(dt); updateCrawlers(dt); F.step(dt); stepShots(dt); tale.step(dt); updateRats(dt); stepRoots(dt); audioUpdate(dt); stepVoices();
     msgs.forEach(m => m.t -= dt); msgs = msgs.filter(m => m.t > 0);

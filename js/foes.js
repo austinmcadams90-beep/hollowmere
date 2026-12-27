@@ -120,7 +120,7 @@ export function buildFoes(X){
     if (f.hp <= 0){ f.dead = 1; f.dt = 0; f.burn = Math.min(f.burn, 1.2); (X.flags.killed = X.flags.killed || []).push(f.id); X.stats.kills++; X.onKill(f); } }
   function stepDead(f, dt){ f.dt += dt; const t = f.dt; f.g.visible = true;
     if (f.kind === 'hound'){ f.tilt.rotation.z = lerp(f.tilt.rotation.z, 1.45 * f.side, clamp(dt * 6, 0, 1)); f.act.timeScale = Math.max(0, 1.5 - t * 2); f.mixer.update(dt); f.lvl -= dt * (t > 2 ? .35 : f.lvl < -.2 ? .4 : 0); f.g.position.y = f.lvl; f.eyes.forEach(e => e.material.opacity = Math.max(0, .8 - t)); if (t > 4.5) bye(f); }
-    else if (f.kind === 'tap' || f.kind === 'heart'){ const U = f.mat.userData.u, k = clamp(t / 1.8, 0, 1); U.uGlow.value = 3 * (1 - k); f.lamp.base = 12 * (1 - k); if (f.kind === 'tap'){ f.g.children[0].scale.setScalar(Math.max(.05, 1 - k)); f.g.children.forEach((m, i) => { if (i && m.userData.n) drawn(m, 1 - k * .75); }); if (t > 2){ f.dead = 2; f.lamp.off = 1; } } else if (t > 2) f.dead = 2; }
+    else if (f.kind === 'tap' || f.kind === 'heart'){ const U = f.mat.userData.u, k = clamp(t / 1.8, 0, 1); U.uGlow.value = 3 * (1 - k); U.uHit.value = Math.max(0, U.uHit.value - dt * 3); f.lamp.base = 12 * (1 - k); if (f.kind === 'tap'){ f.g.children[0].scale.setScalar(Math.max(.05, 1 - k)); f.g.children.forEach((m, i) => { if (i && m.userData.n) drawn(m, 1 - k * .75); }); if (t > 2){ f.dead = 2; f.lamp.off = 1; } } else if (t > 2) f.dead = 2; }
     else { const R = f.R; if (R.cur !== 'fall'){ playClip(R, 'fall', .18, 1.3); R.acts.fall.time = .9; } R.mixer.update(dt); pinHips(R); if (t > 2.6) R.root.position.y -= dt * .28; if (t > 5) bye(f); } }
   const bye = f => { f.dead = 2; f.g.visible = false; };
   // fire: anything can burn
