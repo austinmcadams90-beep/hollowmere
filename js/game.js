@@ -406,7 +406,7 @@ function itemMesh(it, note){
   const g = new THREE.Group();
   const brass = new THREE.MeshStandardMaterial({ color: 0xb08a3c, metalness: .9, roughness: .35 });
   switch (it){
-    case 'cutters': return place('bolt_cutters_01', 0, 0, 0, { parent: g, len: .75, solid: false }) && g;
+    case 'cutters': place('bolt_cutters_01', 0, 0, 0, { parent: g, h: .62, solid: false }); g.children[0].rotation.x = Math.PI / 2; g.children[0].position.set(0, .016, -.31); return g; // the model stands on its jaws: lay it flat
     case 'pistol': place('pistol', 0, 0, 0, { parent: g, len: .24, solid: false }); g.children[0].rotation.z = Math.PI / 2; g.children[0].position.y = .02; return g;
     case 'shotgun': place('shotgun', 0, 0, 0, { parent: g, len: .82, solid: false }); g.children[0].rotation.z = Math.PI / 2; g.children[0].position.y = .04; return g;
     case 'shells': { const red = new THREE.MeshStandardMaterial({ color: 0x7a1a12, roughness: .6 }), br = new THREE.MeshStandardMaterial({ color: 0xb08a3c, metalness: .85, roughness: .35 });
@@ -523,7 +523,7 @@ function buildProps(){
   for (const m of markers){
     const top = (h) => ({ h });
     switch (m.ch){
-      case 'b': addItem(m, 'cutters', { h: .44, rot: .3 }); break;
+      case 'b': addItem(m, 'cutters', { h: .43, rot: 1.35 }); break;
       case 'g': addItem(m, 'shotgun', { h: .44, rot: .5 }); break;
       case 'a': addItem(m, 'ammo', {}); break;
       case 'm': addItem(m, 'tincture', {}); break;
@@ -1162,7 +1162,7 @@ function rowScene(){
 // ===================================================================== PLAYER
 const keys = {};
 let sens = 1; try { sens = +(localStorage.getItem('hm3_s') || 1); } catch (e) {}
-function hurtPlayer(d){ if (state !== 'play') return; player.hp -= d; cam.hurt = 1; cam.shake = .8; SFX.hurt(); if (player.hp <= 0){ player.hp = 0; die(); } }
+function hurtPlayer(d){ if (state !== 'play' || cheat.god) return; player.hp -= d; cam.hurt = 1; cam.shake = .8; SFX.hurt(); if (player.hp <= 0){ player.hp = 0; die(); } }
 function openDoor(d, byStalker){ if (d.open) return; setDoor(d, true); flags.door[d.ch === 'D' ? dkey(d.x, d.y) : d.ch] = 1; (flags.opened = flags.opened || []).push([d.x, d.y]);
   if (byStalker){ const v = clamp(1 - Math.hypot(d.x - player.x, d.y - player.y) / 9, 0, 1); if (v > 0) SFX.creak(.15 + v * .3); } else { SFX.door(); noiseAt(d.x, d.y, 5); }
   if ('315'.includes(d.ch)) moonL.shadow.needsUpdate = true; }
@@ -1193,7 +1193,7 @@ function interact(){
   const [x, y, ch] = facingTile(); const d = doors[dkey(x, y)];
   switch (ch){
     case 'D': if (d && !d.open) openDoor(d); break;
-    case '1': if (d.open) break; if (flags.jammed){ say("Jammed from the outside. There's no going back.", 3); } else if (inv.cutters){ delete inv.cutters; SFX.clank(); openDoor(d); dropChain(d); say('The chain snaps and slithers into the mud.', 3); } else say('Chained shut — from the outside. Someone wanted to keep people IN.', 4); break;
+    case '1': if (d.open) break; if (flags.jammed){ say("Jammed from the outside. There's no going back.", 3); } else if (inv.cutters && crawlers.some(c => c.weak && !c.dead && c.active)) say('Nora: "Not with that thing behind me."', 3); else if (inv.cutters){ delete inv.cutters; SFX.clank(); openDoor(d); dropChain(d); say('The chain snaps and slithers into the mud.', 3); } else say('Chained shut — from the outside. Someone wanted to keep people IN.', 4); break;
     case '2': if (d.open) break; if (inv.heron){ delete inv.heron; SFX.clank(); openDoor(d); say('The heron key turns with a heavy clunk.', 3); } else say("A brass plate shaped like a heron. There's a keyhole in its eye.", 4); break;
     case '3': if (d.open) break; if (flags.power){ SFX.power(); openDoor(d); say('The gate shudders up on its chain.', 3); noiseAt(x, y, 9); } else say('A roll-up gate. The motor is dead. No power.', 3); break;
     case '4': if (sealed()) say('Roots as thick as my arm. There\'s no way out.', 3); else if (!d.open && !flags.door['4']) openKeypad(); break;
@@ -1222,10 +1222,17 @@ const WPN = { pistol: { clip: 'mag', max: 10, ammo: 'ammo', rl: 1.4 }, shotgun: 
 const enemies = () => { const T = crawlers.filter(c => c.active && !c.dead); for (const f of F.foes) if (f.active && !f.gone && !f.dead && Math.hypot(f.x - player.x, f.y - player.y) < 20) T.push(f); if (!['dormant', 'down', 'cine'].includes(stalker.state) && stalker.mode !== 'dying') T.push(stalker); return T; };
 const hitR = t => t === stalker ? .22 : t.kind ? t.hitR : .26, tallness = t => t === stalker ? 1.4 : t.kind ? t.ht + (t.kind === 'hound' ? t.lvl : 0) : t.risen ? 1.25 : .3, blood = t => t === stalker ? 0x400404 : t.blood ?? 0x020202;
 function strike(t, dmg, how){ if (t === stalker) hitStalker(how === 'harpoon' ? (stalker.state === 'boss' ? 7 : 4) : how === 'flare' ? (stalker.state === 'boss' ? 5 : 3) : how === 'knife' ? .34 : dmg); else if (t.kind) F.hit(t, dmg, how); else hitCrawler(t, dmg); }
+// typed (or, on a phone, long-press PAUSED) on the pause screen; only slow salted hashes live here
+const cheat = { god: false, ammo: false }, CHEATS = { god: 'ec5194fbaa12f39d872ed62845975356345d1b0e63848aed4f26c9d8030f9cf4', ammo: '2ee7317278457e4f0a17a452bec9cafd31307e3f272c1882af454e04b45de6ef' }; let typed = '';
+async function tryCheat(text){
+  const code = text.toLowerCase().replace(/[^a-z0-9]/g, ''); if (code.length < 8 || !(window.crypto && crypto.subtle)) return; const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']), bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('0e9675d54c2a8109'), iterations: 250000 }, key, 256);
+  const hex = Array.from(new Uint8Array(bits), b => b.toString(16).padStart(2, '0')).join(''); const k = Object.keys(CHEATS).find(k => CHEATS[k] === hex); if (!k) return;
+  cheat[k] = !cheat[k]; SFX.pick(); const h = $('pauseH'); h.textContent = (k === 'god' ? 'INVULNERABLE ' : 'INFINITE AMMO ') + (cheat[k] ? 'ON' : 'OFF'); clearTimeout(tryCheat.t); tryCheat.t = setTimeout(() => h.textContent = 'PAUSED', 1800); }
 function attack(){
   if (player.cool > 0 || player.reload > 0) return;
   const w = player.weapon, K = WPN[w], targets = enemies(), dX = Math.cos(player.a), dY = Math.sin(player.a);
-  if (K){ if (player[K.clip] <= 0){ SFX.dry(); player.cool = .3; if (inv[K.ammo]) reload(); return; } player[K.clip]--; }
+  if (K){ if (cheat.ammo) player[K.clip] = K.max; if (player[K.clip] <= 0){ SFX.dry(); player.cool = .3; if (inv[K.ammo]) reload(); return; } if (!cheat.ammo) player[K.clip]--; }
   if (w === 'shotgun'){
     player.cool = .6; player.recoil = 2; cam.muzzle = 1.6; cam.shake = .7; SFX.shotgun(); noiseAt(player.x, player.y, 15);
     // buckshot: hits everything in a cone it has a clear line to, and falls off fast with distance
@@ -1288,23 +1295,25 @@ function updateCrawlers(dt){
       if (c.dt <= 0){ c.dead = 2; c.g.visible = false; } continue; }
     if (c.dead) continue;
     c.cool -= dt; c.stag -= dt; const d = Math.hypot(player.x - c.x, player.y - c.y); let mv = 0;
-    const sees = d < 5.5 && los(c.x, c.y, player.x, player.y);
-    if (sees && !c.aware){ c.aware = 1; SFX.gurgle(.5, panOf(c.x, c.y)); }
+    const sees = d < (c.weak && c.risen ? 12 : 5.5) && los(c.x, c.y, player.x, player.y);
+    if (sees && !c.aware){ c.aware = 1; SFX.gurgle(.5, panOf(c.x, c.y)); if (c.weak) say('Nora: "What... what is that?"', 3); }
     // once it has noticed you and closed in, it sinks into a puddle and climbs up out of it
     if (c.aware && !c.risen && c.rise < 0 && d < 4.2){ c.rise = 0; SFX.arise(panOf(c.x, c.y)); c.puddle.visible = true; c.puddle.scale.setScalar(.3); playClip(M, 'hurt', 0, .6); M.acts.hurt.time = 1.5; M.root.position.y = -1.25; }
     if (c.rise >= 0 && !c.risen){ c.rise += dt / 2.6; const r = Math.min(1, c.rise), k = Math.min(1, r * 3.2);
       c.crawl.scale.set(1 + k * .25, Math.max(.02, 1 - k), 1 + k * .25); c.crawl.visible = k < 1; U.uAmp.value = 1 - k; U.uG.value += dt * 10;
       c.puddle.scale.setScalar(.3 + Math.min(1, r * 2.5) * .85); M.root.visible = r > .15;
       const up = clamp((r - .15) / .5, 0, 1); M.root.position.y = -1.25 * (1 - up) * (1 - up); if (r > .6 && M.cur === 'hurt') playClip(M, 'idle', .9);
-      if (r >= 1){ c.risen = true; c.hp = Math.max(c.hp, 4); }
+      if (r >= 1){ c.risen = true; c.hp = c.weak ? 2 : Math.max(c.hp, 4); if (c.weak) say(TOUCH ? 'Tap the attack button to use the knife.' : 'Click to use the knife.', 4); }
       c.a = Math.atan2(player.y - c.y, player.x - c.x);
     } else if (sees || (c.risen && c.swipe > 0)){
       const reach = c.risen ? .64 : .48; c.a = Math.atan2(player.y - c.y, player.x - c.x); let spd = .62;
       if (c.risen){ // uneven, limping pace; now and then it trips and pitches at you
         const w = M.acts.walk.time * Math.PI * 2 / 1.18; spd = .5 * c.gait * (.55 + .9 * Math.sin(w) ** 2);
         c.tripT -= dt; if (c.tripT <= 0 && d > 1){ c.trip = .7; c.tripT = 2.5 + Math.random() * 4; } if (c.trip > 0) spd *= 1.9; }
-      if (d > reach - .06 && c.stag <= 0 && !(c.swipe > 0)){ const st = spd * dt, wv = c.risen ? Math.sin(c.ph * .8) * .3 : 0, ca = Math.cos(c.a + wv), sa = Math.sin(c.a + wv); const ox = c.x, oy = c.y; moveEnt(c, ca * st, sa * st, .2); mv = Math.hypot(c.x - ox, c.y - oy) / dt; }
-      else if (d <= reach && c.cool <= 0 && !(c.swipe > 0)){ if (c.risen){ c.swipe = .95; c.hitDone = 0; } else { hurtPlayer(14); c.cool = 1.5; c.lunge = .45; } SFX.gurgle(.6, panOf(c.x, c.y)); }
+      if (d > reach - .06 && c.stag <= 0 && !(c.swipe > 0)){ const st = spd * dt, wv = c.risen ? Math.sin(c.ph * .8) * .3 : 0, ca = Math.cos(c.a + wv), sa = Math.sin(c.a + wv); const ox = c.x, oy = c.y; if (!(c.slip > 0)) moveEnt(c, ca * st, sa * st, .2); mv = Math.hypot(c.x - ox, c.y - oy) / dt;
+        if (c.slip > 0 || mv < spd * .35){ // something in the way: edge round it, and try the other side if that is no better
+          if (!(c.slip > 0)){ c.slip = .4 + Math.random() * 1.8; if (Math.random() < .3) c.slipS = -(c.slipS || 1); } c.slip -= dt; const sd = c.slipS || 1, px = c.x, py = c.y; moveEnt(c, (-sa * sd + ca * .35) * st, (ca * sd + sa * .35) * st, .2); const m = Math.hypot(c.x - px, c.y - py); if (m < st * .3){ c.slipS = -sd; c.slip = 1; } mv = Math.max(mv, m / dt); } }
+      else if (d <= reach && c.cool <= 0 && !(c.swipe > 0)){ if (c.risen){ c.swipe = .95; c.hitDone = 0; } else { hurtPlayer(c.weak ? 7 : 14); c.cool = 1.5; c.lunge = .45; } SFX.gurgle(.6, panOf(c.x, c.y)); }
     } else { // out of sight: go to where you were last seen, otherwise prowl around its own patch
       if (Math.random() < dt * .1) SFX.gurgle(clamp(.25 - d / 25, 0, .2), panOf(c.x, c.y));
       c.wt = (c.wt || 0) - dt; if (c.wt <= 0 && !c.hunt){ c.wt = 2.5 + Math.random() * 4; const a = Math.random() * TAU, r = Math.random() * 1.3; c.wx = c.hx + Math.cos(a) * r; c.wy = c.hy + Math.sin(a) * r; }
@@ -1317,7 +1326,7 @@ function updateCrawlers(dt){
     if (c.risen){ M.root.visible = true; M.root.position.y = 0;
       if (c.swipe > 0){ // both arms go up and come down on you: the slash clip lands about .5 s in
         c.swipe -= dt; if (M.cur !== 'slash'){ playClip(M, 'slash', .15, 1.25); M.acts.slash.time = 1.5; }
-        if (c.swipe < .42 && !c.hitDone){ c.hitDone = 1; if (d < .82 && c.stag <= 0){ hurtPlayer(16); SFX.hit(); } } if (c.swipe <= 0) c.cool = .8; }
+        if (c.swipe < .42 && !c.hitDone){ c.hitDone = 1; if (d < .82 && c.stag <= 0){ hurtPlayer(c.weak ? 8 : 16); SFX.hit(); } } if (c.swipe <= 0) c.cool = .8; }
       else { c.walkT = mv ? .25 : Math.max(0, (c.walkT || 0) - dt); if (c.walkT > 0) playClip(M, 'walk', .3, (c.hunt && !sees ? 1.1 : 1.55) * c.gait * (c.trip > 0 ? 1.7 : 1)); else playClip(M, 'idle', .4); }
       c.reachK = lerp(c.reachK || 0, c.swipe > 0 ? 0 : sees ? 1 : .35, clamp(dt * 4, 0, 1)); poseRisen(c, dt, c.reachK);
       c.puddle.visible = c.puddle.scale.x > .02; c.puddle.scale.setScalar(Math.max(.01, c.puddle.scale.x - dt * .5)); // it steps out and leaves the puddle to dry
@@ -1398,7 +1407,7 @@ const show = (id, on) => $(id).classList.toggle('on', on);
 let noLock = false;
 function lockPointer(){ if (noLock || document.pointerLockElement === canvas) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => { noLock = true; }); } catch (e) { noLock = true; } }
 document.addEventListener('pointerlockerror', () => { noLock = true; });
-function setState(s){ state = s; if (s === 'dead' || s === 'title') stopVoices(); ['inv', 'note', 'keypad', 'dead', 'endo', 'pause', 'title', 'clockp'].forEach(id => show(id, false));
+function setState(s){ state = s; typed = ''; if (s === 'dead' || s === 'title') stopVoices(); ['inv', 'note', 'keypad', 'dead', 'endo', 'pause', 'title', 'clockp'].forEach(id => show(id, false));
   const m = { inv: 'inv', note: 'note', keypad: 'keypad', dead: 'dead', end: 'endo', pause: 'pause', title: 'title', clock: 'clockp' }; if (m[s]) show(m[s], true); if (s === 'pause') drawPauseMap();
   $('hud').style.display = s === 'title' ? 'none' : 'block'; document.body.classList.toggle('cine', s === 'cine');
   $('touch').style.display = TOUCH && s === 'play' ? 'block' : 'none'; if (s !== 'play') touchReset();
@@ -1551,6 +1560,7 @@ function loadGame(){
   const rm = new Set(flags.removed); for (const e of ents) if (rm.has(e.id)){ e.dead = 2; if (e.mesh) e.mesh.visible = false; if (e.glint) e.glint.visible = false; }
   const kl = new Set(flags.killed); for (const c of crawlers) if (kl.has(c.id)){ c.dead = 2; c.g.visible = false; }
   for (const f of F.foes) if (kl.has(f.id)){ f.dead = 2; f.g.visible = false; if (f.still){ f.g.children.forEach((m, i) => i && m.userData.n && drawn(m, .25)); f.g.children[0].scale.setScalar(.05); } } if (flags.ret) for (const c of crawlers) if (c.ret && !kl.has(c.id)) c.active = true;
+  if (flags.inside) for (const c of crawlers) if (c.weak){ c.active = false; c.g.visible = false; }
   if (player.hp < 40) player.hp = 40; tale.sync(); if (flags.seep) activateSeep(); if (flags.power) { setPower(true); for (const L of lamps) L.flickOn = 0; }
   if (flags.bossDead){ eli.root.visible = false; stalker.state = 'dormant'; if (player.hp < 50) player.hp = 50; }
   else if (flags.freed) beginBoss(true);
@@ -1586,7 +1596,7 @@ addEventListener('keydown', e => {
     if (/^Digit\d$/.test(e.code)){ dial[dialI] = +e.code[5]; dialI = Math.min(2, dialI + 1); SFX.click(); }
     if (e.code === 'Enter') tryLock(); if (e.code === 'Escape') setState('play'); if (state === 'keypad') renderDials();
   } else if (state === 'clock'){ if (e.code === 'ArrowUp') turnClock(1, 0); if (e.code === 'ArrowDown') turnClock(-1, 0); if (e.code === 'ArrowRight') turnClock(0, 1); if (e.code === 'ArrowLeft') turnClock(0, -1); if (e.code === 'Enter') setClock(); if (e.code === 'Escape') setState('play');
-  } else if (state === 'pause'){ if (e.code === 'Escape') setState('play'); }
+  } else if (state === 'pause'){ if (e.code === 'Escape') setState('play'); else if (e.code === 'Enter'){ tryCheat(typed); typed = ''; } else if (/^[a-z0-9]$/i.test(e.key)) typed = (typed + e.key).slice(-40); }
 });
 function closeNote(){ stopVoices(); if (noteReturn === 'inv'){ noteReturn = 'play'; renderInv(); setState('inv'); } else setState('play'); }
 $('noteClose').onclick = closeNote; $('invClose').onclick = () => setState('play'); $('kBack').onclick = () => setState('play');
@@ -1602,6 +1612,8 @@ $('bLoad').onclick = () => { const d = stats.deaths; if (loadGame()){ stats.deat
 $('bRestart').onclick = () => newGame();
 $('skip').onclick = () => { if (state === 'cine' && cine.t > .8) endCine(); };
 $('bResume').onclick = () => setState('play');
+{ const h = $('pauseH'), box = $('pauseI'); let t; const off = () => clearTimeout(t); h.onpointerdown = () => { off(); t = setTimeout(() => { box.style.display = 'block'; box.value = ''; box.focus(); }, 1500); }; h.onpointerup = h.onpointerleave = h.onpointercancel = off; h.oncontextmenu = e => e.preventDefault();
+  box.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape'){ if (e.key === 'Enter') tryCheat(box.value); box.value = ''; box.blur(); } }; box.onblur = () => { if (box.value) tryCheat(box.value); box.value = ''; box.style.display = 'none'; }; }
 $('bQuit').onclick = () => setState('title');
 $('bEnd').onclick = () => { $('bCont').disabled = !hasSave(); setState('title'); };
 $('qual').value = quality; $('qualv').textContent = Math.round(quality * 100) + '%'; $('sens').value = sens;
@@ -1676,6 +1688,7 @@ const X = { THREE, TS, WH, TAU, DIRS, MW, MH, WALLC, STAIRC, DOORC, FLOORC, MOD,
   for (const m of mk('z')){ const c = makeCrawler(); Object.assign(c, { id: 5000 + m.x * 100 + m.y, hx: m.x + .5, hy: m.y + .5, ph: R() * 6, a: 0, seep: false }); crawlers.push(c); }
   [[15, 10], [25, 15], [19, 9]].forEach(([x, y], i) => { const c = makeCrawler(); Object.assign(c, { id: 6000 + i, hx: x + .5, hy: y + .5, ph: i, a: 0, seep: true }); crawlers.push(c); });
   [[20.5, 45.6, 0], [35.2, 47.2, 0], [42.4, 44.4, 0], [33.0, 44.6, 0], [17.5, 15.4, 1], [27.2, 15.8, 1], [15.6, 10.1, 1], [5.0, 7.5, 1], [55, 41, 2], [57, 48, 2]].forEach(([x, y, k], i) => { const c = makeCrawler(); Object.assign(c, { id: 6100 + i, hx: x, hy: y, ph: i, a: 0, seep: false, ret: k === 1, spare: k === 2 }); crawlers.push(c); });
+  { const c = makeCrawler(); Object.assign(c, { id: 6200, hx: 10.7, hy: 21.6, ph: 0, a: 0, seep: false, weak: true }); crawlers.push(c); } // by the shed: one weak one to learn the knife on
   makeIcons(); resetWorld(); cam.fade = 0;
   moonL.shadow.needsUpdate = true;
   // boxes with a material per face: draw the faces that share a material together

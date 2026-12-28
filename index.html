@@ -206,7 +206,8 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
   <button class="btn" id="bRestart">START OVER</button>
 </div>
 
-<div id="pause" class="ov"><div style="letter-spacing:.4em;font-size:28px;margin-bottom:18px">PAUSED</div>
+<div id="pause" class="ov"><div id="pauseH" style="letter-spacing:.4em;font-size:28px;margin-bottom:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">PAUSED</div>
+ <input id="pauseI" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Entry" style="display:none;font-size:16px;margin-bottom:12px;background:#0b0a08;color:#cbb88f;border:1px solid #4a4030;padding:6px 10px;text-align:center">
  <div id="pwrap">
   <div id="pmapw"><canvas id="pmap"></canvas><div id="pleg"></div></div>
   <div id="popts">
