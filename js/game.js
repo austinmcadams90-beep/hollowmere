@@ -770,7 +770,7 @@ const ITEM_INFO = {
   bolts: ['Harpoon Bolts', 'Barbed steel, a forearm long. Look for them where they land.'],
   flare: ['Flare Gun', 'A brass flare pistol from the bell room. What it hits goes on burning, and the light holds the Guests still.'],
   flares: ['Flares', 'Fat orange cartridges, still dry in their wax.'],
-  upkey: ['Stair Key', 'It was inside the hall clock. Mae hung it on the seven.'],
+  upkey: ['Stair Key', 'It was hanging inside the hall clock. It opens the stairs at the back of the hall.'],
   nurkey: ["Grace's Key", 'A small brass key on a blue ribbon, left on a dinner plate.'],
   gatekey: ['Churchyard Key', "Black iron. Eli lifted it off Abel's belt."],
   winch: ['Winch Handle', 'A rusted crank. It fits something down by the water.'],
@@ -1183,7 +1183,7 @@ function removeEnt(e){ e.dead = 2; if (e.mesh) e.mesh.visible = false; if (e.gli
 function interact(){
   const e = facingEnt();
   if (e){ if (e.type !== 'eli') hands.reach(); if (e.type === 'use'){ e.act(); setObjective(); return; }
-    if (e.type === 'note'){ openNote(e.note); if (!notesFound.includes(e.note)) notesFound.push(e.note); removeEnt(e); SFX.pick(); return; }
+    if (e.type === 'note'){ openNote(e.note); if (!notesFound.includes(e.note)) notesFound.push(e.note); removeEnt(e); SFX.pick(); setObjective(); return; }
     if (e.type === 'pick'){ if (AMMO.includes(e.it)) inv[e.it] = (inv[e.it] || 0) + e.n; else if (e.it === 'harpoon'){ inv.harpoon = 1; player.hb = 1; player.weapon = 'harpoon'; inv.bolts = (inv.bolts || 0) + 2; say('Harpoon gun acquired. Quiet, and it hits like a truck. ' + (TOUCH ? '' : '[4] to equip.'), 4); } else if (e.it === 'flare'){ inv.flare = 1; player.fl = 1; player.weapon = 'flare'; inv.flares = (inv.flares || 0) + 3; say('Flare gun acquired. What it hits keeps burning. ' + (TOUCH ? '' : '[5] to equip.'), 4); } else if (e.it === 'shotgun'){ inv.shotgun = 1; player.sg = 2; player.weapon = 'shotgun'; say('Shotgun acquired. Two barrels, both loaded. ' + (TOUCH ? '' : '[3] to equip.'), 4); } else if (e.it === 'tincture') inv.tincture = (inv.tincture || 0) + 1; else if (e.it === 'pistol'){ inv.pistol = 1; player.mag = 7; player.weapon = 'pistol'; say('Pistol acquired. 7 rounds loaded. [2] to equip, [R] to reload.', 4); } else inv[e.it] = 1;
       if (!WPN[e.it]) say('Picked up ' + ITEM_INFO[e.it][0] + (e.n ? ' (' + e.n + ')' : '') + '.', 2.5);
       removeEnt(e); SFX.pick(); if (e.it === 'heron') flags.gotHeron = 1; if (e.it === 'nurkey'){ flags.guests = 1; startCine(tale.guestScene()); } if (e.bolt) e.dead = 2; setObjective(); return; }
@@ -1459,11 +1459,15 @@ function renderDials(){ const c = $('dials'); c.innerHTML = ''; dial.forEach((v,
 function tryLock(){ if (dial.join('') === codeDigits.join('')){ SFX.clank(); const d = doors[dkey(38, 12)]; d.lock.visible = false; openDoor(d); say('The shackle drops open.', 3); setObjective(); setState('play'); } else { SFX.click(); tone(120, .2, 'square', .1); say("It doesn't budge.", 2); setState('play'); } }
 $('kTry').onclick = tryLock;
 // the hall clock: hours and quarters
-let clkH = 2, clkM = 1; function openClock(){ drawClock(); setState('clock'); }
-function drawClock(){ const c = $('clockc'), g = c.getContext('2d'), W = c.width, h = W / 2; g.clearRect(0, 0, W, W); g.save(); g.translate(h, h); const gr = g.createRadialGradient(0, 0, 20, 0, 0, h); gr.addColorStop(0, '#d8cba6'); gr.addColorStop(.8, '#a8966c'); gr.addColorStop(1, '#3a2a18'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, h - 4, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = '#5c4420'; g.stroke(); g.fillStyle = '#1c140c'; g.font = '34px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, i) => { const a = i / 12 * TAU - Math.PI / 2; g.save(); g.translate(Math.cos(a) * h * .74, Math.sin(a) * h * .74); g.rotate(a + Math.PI / 2); g.fillText(n, 0, 0); g.restore(); });
+let clkH = 2, clkM = 1; let clkTries = 0;
+function openClock(){ drawClock(); clockHint(); setState('clock'); }
+// what Nora has to go on: Mae's note once it is read, and Eli's letter after a wrong guess
+function clockHint(){ $('clockHint').textContent = !notesFound.includes('c') ? "It has stopped, but the hands still turn. Somebody may have left word about it." : clkTries ? 'Mae: "The only hour he knows is SUPPER."   Eli: "Supper every night at seven."' : 'Mae: "The only hour he knows is SUPPER. Set the hall clock to it."'; }
+const drawClock = () => { paintClock($('clockc')); tale.dial(); };
+function paintClock(c){ const g = c.getContext('2d'), W = c.width, h = W / 2; g.clearRect(0, 0, W, W); g.save(); g.translate(h, h); const gr = g.createRadialGradient(0, 0, 20, 0, 0, h); gr.addColorStop(0, '#d8cba6'); gr.addColorStop(.8, '#a8966c'); gr.addColorStop(1, '#3a2a18'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, h - 4, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = '#5c4420'; g.stroke(); g.fillStyle = '#1c140c'; g.font = '34px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, i) => { const a = i / 12 * TAU - Math.PI / 2; g.save(); g.translate(Math.cos(a) * h * .74, Math.sin(a) * h * .74); g.rotate(a + Math.PI / 2); g.fillText(n, 0, 0); g.restore(); });
   const hand = (a, l, w) => { g.save(); g.rotate(a); g.fillStyle = '#120c08'; g.beginPath(); g.moveTo(-w, 16); g.lineTo(-w * .7, -l * .7); g.lineTo(0, -l); g.lineTo(w * .7, -l * .7); g.lineTo(w, 16); g.fill(); g.restore(); }; hand((clkH + clkM / 4) / 12 * TAU, h * .46, 8); hand(clkM / 4 * TAU, h * .68, 5); g.fillStyle = '#6a4a1c'; g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill(); g.restore(); }
 const turnClock = (dh, dm) => { clkM += dm; if (clkM > 3){ clkM = 0; dh++; } if (clkM < 0){ clkM = 3; dh--; } clkH = (clkH + dh + 12) % 12; SFX.click(); tone(300, .1, 'triangle', .06); drawClock(); };
-function setClock(){ if (!tale.clockSet(clkH, clkM * 15)){ SFX.clank(); setState('play'); say('The clock ticks twice and stops. Nothing.', 3); } }
+function setClock(){ if (!tale.clockSet(clkH, clkM * 15)){ clkTries++; SFX.clank(); setState('play'); if (notesFound.includes('c')) say('Nora: "Not that. Eli wrote about supper in his letter. Every night at seven."', 5); else say('The clock ticks twice and stops. Nothing.', 3); } }
 $('ckH').onclick = () => turnClock(1, 0); $('ckM').onclick = () => turnClock(0, 1); $('ckSet').onclick = setClock; $('ckBack').onclick = () => setState('play');
 function subtitles(){
   const subs = $('subs'); while (subs.children.length < msgs.length) subs.appendChild(document.createElement('div')); while (subs.children.length > msgs.length) subs.lastChild.remove();
@@ -1537,7 +1541,7 @@ function resetWorld(){
   qRig.identity();
   for (const k in doors){ const d = doors[k]; setDoor(d, false, true); if (d.chain){ d.chain.visible = true; resetChain(d); } if (d.lock) d.lock.visible = true; }
   for (const e of ents){ e.dead = e.when ? 3 : 0; if (e.mesh) e.mesh.visible = !e.dead; if (e.glint) e.glint.visible = !e.dead; }
-  clearShots(); F.reset(); tale.reset();
+  clkH = 2; clkM = 1; clkTries = 0; clearShots(); F.reset(); tale.reset();
   const k = mk1('k'); stalker = { x: k.x + .5, y: k.y + .5, sx: k.x + .5, sy: k.y + .5, a: Math.PI, state: 'dormant', hp: 0, cool: 0, wind: 0, path: null, rep: 0, t: 0, lx: 0, ly: 0, lost: 0, calm: 0, chT: 0, step: 0, stag: 0, door: 0, tx: 0, ty: 0, sayT: 0 };
   for (const c of crawlers){ c.x = c.hx; c.y = c.hy; c.hp = 3; c.dead = 0; c.cool = 0; c.stag = 0; c.aware = 0; c.lunge = 0; c.burn = 0; c.active = !c.seep && !c.ret && !c.spare; resetCrawlerForm(c); c.g.visible = c.active; }
   setPower(false); for (const L of lamps) if (L.power) L.flickOn = 0;
@@ -1569,7 +1573,7 @@ function loadGame(){
 }
 function newGame(){
   resetWorld(); codeDigits = [1 + (Math.random() * 9) | 0, (Math.random() * 10) | 0, (Math.random() * 10) | 0]; saveGame(); msgs = [];
-  setObjective(); clkH = 2; clkM = 1; startCine(tale.introScene()); }
+  setObjective(); startCine(tale.introScene()); }
 function opening(){ say('Hollowmere Parish. 2:14 a.m.', 3.5); later(3.5, () => say('Nora: "Eli\'s letter said the Grell place. This has to be it."', 4)); player.objT = 7; }
 function die(){ stats.deaths++; setState('dead'); SFX.slam(); }
 function ending(){ if (flags.ended) return; flags.ended = 1; startCine(rowScene()); }
@@ -1677,7 +1681,7 @@ function frame(now){
 // ===================================================================== WHAT THE OTHER FILES MAY TOUCH
 let F = null, tale = null, hands = null; const wetM = puddleMat;
 const crayonTex = canvasTex(192, 256, (g, w, h) => { g.fillStyle = '#c9b98e'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; const l = (c, lw, ...p) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }; for (let i = 0; i < 14; i++) l('#24405c', 6, [6, 196 + i * 4], [60, 190 + i * 4 + (i % 3) * 3], [120, 198 + i * 4], [188, 192 + i * 4]); l('#1a1a1c', 13, [120, 60], [120, 190]); l('#1a1a1c', 7, [120, 90], [84, 130]); l('#1a1a1c', 7, [120, 90], [162, 128]); g.fillStyle = '#1a1a1c'; g.beginPath(); g.arc(120, 44, 19, 0, 7); g.fill(); g.fillStyle = '#c9a21c'; g.fillRect(111, 38, 6, 6); g.fillRect(123, 38, 6, 6); l('#8e221b', 9, [52, 150], [52, 192]); g.fillStyle = '#8e221b'; g.beginPath(); g.arc(52, 138, 11, 0, 7); g.fill(); });
-const X = { THREE, TS, WH, TAU, DIRS, MW, MH, WALLC, STAIRC, DOORC, FLOORC, MOD, TEX, SkeletonUtils, NOISE_GLSL, scene, camera, statics, vScene, vCam, clamp, lerp, angDiff, lerpAng, rng, R, SFX, AU, at, isOut, outdoorTile, areaAt, buf, chunkAt, cull, canvasTex, pbr, place, addLamp, addItem, addUse, itemMesh, obstacles, glowTex, mossTex, paperTex, crayonTex, puddleMat, wetM, siltM, growTube, drawn, doors, dkey, setDoor, openDoor, makeRigged, playClip, pinHips, bodyTurn, boneAdd, opaque, los, moveEnt, canBe, bfs, isSafe, burst, panOf, foeSound, hum, noiseAt, crawlers, hitCrawler, hitStalker, callSilt, litAt, fires, FORMS, setForm, say, later, startCine, cue, shot, smooth, setState, setObjective, saveGame, openClock, homecoming, opening, flash, flashRig, bounce, pick,
+const X = { THREE, TS, WH, TAU, DIRS, MW, MH, WALLC, STAIRC, DOORC, FLOORC, MOD, TEX, SkeletonUtils, NOISE_GLSL, scene, camera, statics, vScene, vCam, clamp, lerp, angDiff, lerpAng, rng, R, SFX, AU, at, isOut, outdoorTile, areaAt, buf, chunkAt, cull, canvasTex, pbr, place, addLamp, addItem, addUse, itemMesh, obstacles, glowTex, mossTex, paperTex, crayonTex, puddleMat, wetM, siltM, growTube, drawn, doors, dkey, setDoor, openDoor, makeRigged, playClip, pinHips, bodyTurn, boneAdd, opaque, los, moveEnt, canBe, bfs, isSafe, burst, panOf, foeSound, hum, noiseAt, crawlers, hitCrawler, hitStalker, callSilt, litAt, fires, FORMS, setForm, say, later, startCine, cue, shot, smooth, setState, setObjective, saveGame, openClock, get clock(){ return clock; }, paintClock, clockAt(h, q){ clkH = h; clkM = q; }, homecoming, opening, flash, flashRig, bounce, pick,
   hurt: hurtPlayer, scare(k){ if (time - (X.scT || -9) < 2.5) return; X.scT = time; cam.shake = Math.max(cam.shake, k); if (k > .35) SFX.stinger(); }, flicker(t){ cam.flick = t; }, onKill(){}, get cam(){ return cam; }, get player(){ return player; }, get stalker(){ return stalker; }, get flags(){ return flags; }, get inv(){ return inv; }, get stats(){ return stats; }, get notesFound(){ return notesFound; }, get time(){ return time; }, get state(){ return state; }, get ents(){ return ents; }, get eli(){ return eli; }, get hands(){ return hands; }, get F(){ return F; } };
 
 // ===================================================================== BOOT

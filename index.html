@@ -72,7 +72,7 @@ body.cine #hud>*:not(#subs){display:none!important}body.cine #subs{bottom:11.5vh
 .dial .d{width:70px;height:90px;border:2px solid #6b5a2c;background:linear-gradient(#2b2416,#5c4a22 50%,#2b2416);font:bold 52px monospace;color:#e9d9a0;display:flex;align-items:center;justify-content:center}
 .dial .d.cur{box-shadow:0 0 0 2px #c43a2c}
 .dial button{background:#1a1511;border:1px solid #4a423a;color:#d6cfbf;width:70px;height:36px;cursor:pointer;font-size:18px}
-#clockp{background:rgba(0,0,0,.8);flex-direction:column;gap:14px}#clockc{width:min(46vh,340px);height:min(46vh,340px);filter:drop-shadow(0 10px 30px #000)}#clockp .btn{min-width:180px}
+#clockp{background:rgba(0,0,0,.8);flex-direction:column;gap:14px}#clockc{width:min(46vh,340px);height:min(46vh,340px);filter:drop-shadow(0 10px 30px #000)}#clockp .btn{min-width:180px}#clockHint{max-width:min(86vw,560px);text-align:center;font-style:italic;color:#cbbf9f;line-height:1.5}
 #wbar{display:none;position:absolute;left:50%;top:56%;width:200px;height:6px;margin-left:-100px;background:rgba(10,8,6,.75);border:1px solid #4a3a2c}#wbar i{display:block;height:100%;background:#8a2a20}
 #dead,#endo,#pause{background:rgba(0,0,0,.82);flex-direction:column;text-align:center}
 #dead h2{font-size:64px;color:#8a1a12;letter-spacing:.3em;font-weight:normal;margin:0 0 30px}
@@ -199,7 +199,7 @@ body.touch .btn{min-width:200px;padding:10px 22px;font-size:16px}
   <div class="tb" id="tBag">BAG</div><div class="tb" id="tPause">II</div></div>
 <div id="rotate"><div>📱</div>TURN YOUR DEVICE SIDEWAYS</div>
 
-<div id="clockp" class="ov"><canvas id="clockc" width="360" height="360"></canvas><div><button class="btn" id="ckH">HOUR</button><button class="btn" id="ckM">QUARTER</button></div><div><button class="btn" id="ckSet">LET GO OF THE HANDS</button><button class="btn" id="ckBack">BACK</button></div><div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> hour &nbsp; <kbd>←</kbd> <kbd>→</kbd> quarter &nbsp; <kbd>Enter</kbd> set &nbsp; <kbd>Esc</kbd> back</div></div>
+<div id="clockp" class="ov"><canvas id="clockc" width="360" height="360"></canvas><div id="clockHint"></div><div><button class="btn" id="ckH">HOUR</button><button class="btn" id="ckM">QUARTER</button></div><div><button class="btn" id="ckSet">LET GO OF THE HANDS</button><button class="btn" id="ckBack">BACK</button></div><div class="hint"><kbd>↑</kbd> <kbd>↓</kbd> hour &nbsp; <kbd>←</kbd> <kbd>→</kbd> quarter &nbsp; <kbd>Enter</kbd> set &nbsp; <kbd>Esc</kbd> back</div></div>
 
 <div id="dead" class="ov"><h2>YOU DIED</h2>
   <button class="btn" id="bLoad">RETURN TO LAST LANTERN</button>
